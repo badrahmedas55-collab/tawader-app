@@ -73,6 +73,9 @@ button.brand-logo:active{background:rgba(255,255,255,.28)}
 }
 .icon-btn:active{background:rgba(255,255,255,.26)}
 .icon-btn svg{width:22px;height:22px}
+.topbar-credit{max-width:560px; margin:0 auto; padding:0 16px 9px; text-align:center;
+  font-size:11px; line-height:1.5; color:#F0E2C1; letter-spacing:.2px}
+.topbar-credit b{font-weight:700; color:#FCF3DC}
 
 /* ---------- bottom nav ---------- */
 .nav{
@@ -406,6 +409,7 @@ select.input{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://ww
     install: S('<rect x="6.6" y="2.6" width="10.8" height="18.8" rx="2.4"/><path d="M12 8v6M9.6 11.6 12 14l2.4-2.4"/>'),
     building: S('<path d="M4.4 20.6V6.4l7.6-2.8 7.6 2.8v14.2"/><path d="M2.8 20.6h18.4M9.4 20.6v-5h5.2v5"/>'),
     facebook: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.6 21.2v-7.5h2.5l.4-2.9h-2.9V8.9c0-.8.2-1.4 1.4-1.4h1.6V4.9c-.3 0-1.2-.1-2.3-.1-2.3 0-3.9 1.4-3.9 4v2h-2.5v2.9h2.5v7.5z"/></svg>',
+    news: S('<rect x="4.2" y="5.4" width="15.6" height="14.2" rx="2.2"/><path d="M7.8 9.6h8.4M7.8 12.8h8.4M7.8 16h5.4"/>'),
     bell: S('<path d="M6.2 9.6a5.8 5.8 0 0 1 11.6 0c0 4.2 1.6 5.6 1.6 5.6H4.6s1.6-1.4 1.6-5.6z"/><path d="M10.2 19a2 2 0 0 0 3.6 0"/>'),
     settings: S('<circle cx="12" cy="12" r="3.2"/><path d="M19.6 13.4a7.6 7.6 0 0 0 0-2.8l1.6-1.2-1.8-3.1-1.9.8a7.6 7.6 0 0 0-2.4-1.4L14.8 3h-3.6l-.3 2.7a7.6 7.6 0 0 0-2.4 1.4l-1.9-.8L4.8 9.4l1.6 1.2a7.6 7.6 0 0 0 0 2.8l-1.6 1.2 1.8 3.1 1.9-.8a7.6 7.6 0 0 0 2.4 1.4l.3 2.7h3.6l.3-2.7a7.6 7.6 0 0 0 2.4-1.4l1.9.8 1.8-3.1z"/>'),
     lock: S('<rect x="5" y="10.6" width="14" height="9.8" rx="2.2"/><path d="M8.4 10.6V7.8a3.6 3.6 0 0 1 7.2 0v2.8"/>'),
@@ -422,7 +426,7 @@ select.input{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://ww
   var SECTIONS = {
     aza: {
       key: 'aza', label: 'العزاء', one: 'عزاء', title: 'صفحة العزاء',
-      icon: 'candle', color: '#4A6572', bg: '#EDF1F3',
+      icon: 'candle', color: '#4A6572', bg: '#EDF1F3', nOne: 'إعلان', nMany: 'إعلانات',
       addLabel: 'إضافة عزاء', emptyTitle: 'مفيش إعلانات عزاء',
       emptyBody: 'لسه مفيش إعلانات عزاء منشورة.',
       emptyBodyMgr: 'اضغط «إضافة عزاء» تحت عشان تضيف أول إعلان.',
@@ -437,7 +441,7 @@ select.input{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://ww
     },
     afrah: {
       key: 'afrah', label: 'الأفراح', one: 'فرح', title: 'صفحة الأفراح',
-      icon: 'heart', color: '#B8860B', bg: '#FBF3DF',
+      icon: 'heart', color: '#B8860B', bg: '#FBF3DF', nOne: 'إعلان', nMany: 'إعلانات',
       addLabel: 'إضافة فرح', emptyTitle: 'مفيش أفراح مضافة',
       emptyBody: 'لسه مفيش أفراح منشورة.',
       emptyBodyMgr: 'اضغط «إضافة فرح» تحت عشان تضيف أول فرح.',
@@ -452,7 +456,7 @@ select.input{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://ww
     },
     sanaia: {
       key: 'sanaia', label: 'الصنايعية', one: 'صنايعي', title: 'دليل الصنايعية',
-      icon: 'tool', color: '#0B6B4F', bg: '#E8F2EE',
+      icon: 'tool', color: '#0B6B4F', bg: '#E8F2EE', nOne: 'اسم', nMany: 'أسماء',
       addLabel: 'إضافة صنايعي', emptyTitle: 'الدليل فاضي',
       emptyBody: 'دليل الصنايعية لسه فاضي.',
       emptyBodyMgr: 'اضغط «إضافة صنايعي» تحت عشان تضيف أول واحد.',
@@ -463,6 +467,20 @@ select.input{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://ww
         { k: 'phone', label: 'رقم التليفون', type: 'tel', required: true, ph: '01xxxxxxxxx', ltr: true },
         { k: 'area', label: 'المنطقة', hint: '(اختياري)', type: 'text', ph: 'مثال: حي ثاني' },
         { k: 'maps', label: 'رابط خريطة جوجل', hint: '(اختياري)', type: 'url', ph: 'الصق رابط المكان من جوجل ماب' }
+      ]
+    },
+    news: {
+      key: 'news', label: 'الأخبار', one: 'خبر', title: 'صفحة الأخبار',
+      icon: 'news', color: '#3F5A7A', bg: '#EDF1F6', nOne: 'خبر', nMany: 'أخبار',
+      addLabel: 'إضافة خبر', emptyTitle: 'مفيش أخبار',
+      emptyBody: 'لسه مفيش أخبار منشورة.',
+      emptyBodyMgr: 'اضغط «إضافة خبر» تحت عشان تضيف أول خبر.',
+      searchPh: 'دوّر في الأخبار',
+      fields: [
+        { k: 'title', label: 'عنوان الخبر', type: 'text', required: true, ph: 'مثال: قافلة طبية يوم السبت' },
+        { k: 'date', label: 'التاريخ', type: 'date', required: true },
+        { k: 'body', label: 'نص الخبر', type: 'textarea', required: true, ph: 'اكتب تفاصيل الخبر' },
+        { k: 'link', label: 'لينك', hint: '(اختياري)', type: 'url', ph: 'لو فيه صفحة أو بوست فيه التفاصيل' }
       ]
     }
   };
@@ -691,7 +709,8 @@ select.input{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://ww
     { tab: 'home', label: 'الرئيسية', icon: 'home' },
     { tab: 'aza', label: 'العزاء', icon: 'candle' },
     { tab: 'afrah', label: 'الأفراح', icon: 'heart' },
-    { tab: 'sanaia', label: 'الصنايعية', icon: 'tool' }
+    { tab: 'sanaia', label: 'الصنايعية', icon: 'tool' },
+    { tab: 'news', label: 'الأخبار', icon: 'news' }
   ];
   var NAV_ADMIN = { tab: 'admin', label: 'الإدارة', icon: 'settings' };
 
@@ -709,14 +728,17 @@ select.input{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://ww
   /* ---------- shell ---------- */
 
   function topbarHTML() {
+    var fb = A.facebookUrl();
     return '<header class="topbar"><div class="topbar-inner">' +
       '<button class="brand-logo" type="button" data-act="manager" aria-label="شعار الجمعية"><img class="brand-img" src="logo.png" alt=""></button>' +
       '<div class="brand"><div class="brand-text">' +
       '<div class="brand-title">' + esc(A.assocName()) + '</div>' +
-      '<div class="brand-sub">' + esc(pageTitle()) + '</div>' +
       '</div></div>' +
+      (fb ? '<a class="icon-btn" href="' + esc(fb) + '" target="_blank" rel="noopener" aria-label="فيسبوك الجمعية">' + ICON.facebook + '</a>' : '') +
       '<a class="icon-btn" href="' + esc(contactWa()) + '" target="_blank" rel="noopener" aria-label="تواصل مع الرئيس">' + ICON.whatsapp + '</a>' +
-      '</div></header>';
+      '</div>' +
+      '<div class="topbar-credit">تطوير: <b>بدر أحمد صبري أبو الشيخ</b> — العتامنة</div>' +
+      '</header>';
   }
 
   function managerBarHTML() {
@@ -749,17 +771,17 @@ select.input{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://ww
   }
 
   function homeHTML() {
-    var counts = { aza: A.countOf('aza'), afrah: A.countOf('afrah'), sanaia: A.countOf('sanaia') };
+    var counts = { aza: A.countOf('aza'), afrah: A.countOf('afrah'), sanaia: A.countOf('sanaia'), news: A.countOf('news') };
     var recent = A.allEntries().slice().sort(function (a, b) {
       return (b.createdAt || 0) - (a.createdAt || 0);
     }).slice(0, 4);
 
-    var tiles = ['aza', 'afrah', 'sanaia'].map(function (k) {
+    var tiles = ['aza', 'afrah', 'sanaia', 'news'].map(function (k) {
       var s = SECTIONS[k], n = counts[k];
       return '<button class="tile" type="button" data-act="nav" data-tab="' + k + '">' +
         '<span class="tile-ico" style="background:' + s.bg + ';color:' + s.color + '">' + ICON[s.icon] + '</span>' +
         '<span class="tile-body"><span class="tile-title">' + s.label + '</span>' +
-        '<span class="tile-sub">' + (n === 0 ? 'مفيش إعلانات' : n + (n === 1 ? ' إعلان' : ' إعلانات')) + '</span></span>' +
+        '<span class="tile-sub">' + (n === 0 ? 'مفيش ' + s.nMany : n === 1 ? s.nOne + ' واحد' : n + ' ' + s.nMany) + '</span></span>' +
         '<span class="tile-arrow">' + ICON.chevron + '</span></button>';
     }).join('');
 
@@ -815,7 +837,7 @@ select.input{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://ww
     if (!s) return homeHTML();
     var total = A.entriesOf(type).length;
     return '<h1 class="page-title">' + esc(s.title) + '</h1>' +
-      '<p class="page-sub">' + (total === 0 ? 'مفيش إعلانات منشورة' : total === 1 ? 'إعلان واحد' : total + ' إعلان') + '</p>' +
+      '<p class="page-sub">' + (total === 0 ? 'مفيش ' + s.nMany + ' منشورة' : total === 1 ? s.nOne + ' واحد' : total + ' ' + s.nMany) + '</p>' +
       '<div class="toolbar"><div class="search">' + ICON.search +
       '<input class="input" id="q" type="search" placeholder="' + esc(s.searchPh) + '" value="' + esc(state.q) + '" aria-label="بحث">' +
       '</div></div>' +
@@ -832,7 +854,7 @@ select.input{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://ww
       var lq = q.toLowerCase();
       list = list.filter(function (e) {
         var d = e.data || {};
-        var blob = [d.name, d.family, d.text, d.trade, d.place, d.area, d.note, d.phone].join(' ');
+        var blob = [d.name, d.family, d.text, d.trade, d.place, d.area, d.note, d.phone, d.title, d.body].join(' ');
         return blob.indexOf(q) !== -1 || blob.toLowerCase().indexOf(lq) !== -1;
       });
     }
@@ -846,6 +868,13 @@ select.input{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://ww
 
   function sortedEntries(type) {
     var list = A.entriesOf(type).slice();
+    if (type === 'news') {
+      return list.sort(function (a, b) {
+        var da = String((a.data || {}).date || ''), db2 = String((b.data || {}).date || '');
+        if (da === db2) return (b.createdAt || 0) - (a.createdAt || 0);
+        return da < db2 ? 1 : -1;
+      });
+    }
     if (type === 'sanaia') {
       return list.sort(function (a, b) { return String(a.data.name || '').localeCompare(String(b.data.name || ''), 'ar'); });
     }
@@ -868,7 +897,15 @@ select.input{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://ww
   function entryHTML(e, compact) {
     var d = e.data || {};
     var title = '', sub = '', rows = [], actions = [];
-    if (e.type === 'sanaia') {
+    if (e.type === 'news') {
+      title = d.title || 'بدون عنوان';
+      sub = d.body || '';
+      if (d.date) rows.push(rowLine('cal', '<b>' + esc(A.fmtDate(d.date)) + '</b>'));
+      if (d.link && !compact) {
+        var nu = A.safeUrl(d.link);
+        if (nu) actions.push('<a class="btn btn-soft btn-sm" href="' + esc(nu) + '" target="_blank" rel="noopener">' + ICON.pin + 'التفاصيل</a>');
+      }
+    } else if (e.type === 'sanaia') {
       title = d.name || 'بدون اسم';
       sub = d.trade || '';
       if (d.phone) rows.push(rowLine('phone', '<b dir="ltr" style="display:inline-block">' + esc(d.phone) + '</b>'));
@@ -899,7 +936,7 @@ select.input{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://ww
     return '<article class="card entry" data-type="' + e.type + '">' +
       '<div class="entry-head"><div class="entry-title">' + esc(title) +
       (sub ? '<small>' + esc(sub) + '</small>' : '') + '</div>' +
-      (e.type === 'sanaia' ? '' : A.relBadge(d.date)) + '</div>' +
+      (e.type === 'sanaia' || e.type === 'news' ? '' : A.relBadge(d.date)) + '</div>' +
       (rows.length ? '<div class="entry-rows">' + rows.join('') + '</div>' : '') +
       (actions.length ? '<div class="entry-actions">' + actions.join('') + '</div>' : '') +
       admin +
@@ -929,6 +966,10 @@ select.input{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://ww
         ICON.pencil + '</button>';
     };
     var total = A.db.entries.length;
+    var countLabel = function (k) {
+      var n = A.countOf(k), sec = SECTIONS[k];
+      return n === 0 ? 'مفيش ' + sec.nMany : n === 1 ? sec.nOne + ' واحد' : n + ' ' + sec.nMany;
+    };
     var shortUrl = function (u) { return String(u || '').replace(/^https?:\/\/(www\.)?/i, ''); };
 
     return '<div class="admin-head"><span class="lock">' + ICON.lock + '</span>' +
@@ -945,9 +986,10 @@ select.input{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://ww
 
       '<div class="group-label">الإعلانات</div>' +
       '<div class="group-card">' +
-      rows('candle', 'العزاء', A.countOf('aza') ? A.countOf('aza') + ' إعلان' : 'مفيش إعلانات', 'go-aza') +
-      rows('heart', 'الأفراح', A.countOf('afrah') ? A.countOf('afrah') + ' إعلان' : 'مفيش إعلانات', 'go-afrah') +
-      rows('tool', 'الصنايعية', A.countOf('sanaia') ? A.countOf('sanaia') + ' إعلان' : 'مفيش أسماء', 'go-sanaia') +
+      rows('candle', 'العزاء', countLabel('aza'), 'go-aza') +
+      rows('heart', 'الأفراح', countLabel('afrah'), 'go-afrah') +
+      rows('tool', 'الصنايعية', countLabel('sanaia'), 'go-sanaia') +
+      rows('news', 'الأخبار', countLabel('news'), 'go-news') +
       '</div>' +
       '<p class="foot-note">الإضافة والتعديل والحذف من جوه كل صفحة، تحت القائمة.</p>' +
 
@@ -1060,6 +1102,9 @@ select.input{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://ww
           f.options.map(function (o) {
             return '<option value="' + esc(o) + '"' + (val === o ? ' selected' : '') + '>' + esc(o) + '</option>';
           }).join('') + '</select>';
+      } else if (f.type === 'textarea') {
+        input = '<textarea class="input" id="' + id + '" name="' + f.k + '" rows="4"' +
+          (f.ph ? ' placeholder="' + esc(f.ph) + '"' : '') + '>' + esc(val) + '</textarea>';
       } else {
         input = '<input class="input" id="' + id + '" name="' + f.k + '" type="' + f.type + '"' +
           (f.ph ? ' placeholder="' + esc(f.ph) + '"' : '') +
@@ -1386,7 +1431,7 @@ select.input{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://ww
     }
     if (act === 'lock') { lockManager(); return; }
     if (act === 'setting') { openSheet({ kind: 'settings', key: t.getAttribute('data-key') }); return; }
-    if (act === 'go-aza' || act === 'go-afrah' || act === 'go-sanaia') {
+    if (act === 'go-aza' || act === 'go-afrah' || act === 'go-sanaia' || act === 'go-news') {
       state.tab = act.slice(3); state.q = ''; renderTop(); return;
     }
     if (act === 'install') { doInstall(); return; }
