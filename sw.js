@@ -1,4 +1,4 @@
-var CACHE = 'tawader-v5';
+var CACHE = 'tawader-v6';
 var ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png', './logo.png', './favicon-32.png'];
 
 self.addEventListener('install', function (e) {
