@@ -434,6 +434,15 @@ select.input{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://ww
 .date-echo{font-size:12.5px; color:var(--ink-3); margin-top:6px}
 .code-big{font-size:16px; line-height:1.9; letter-spacing:.5px; text-align:center}
 
+/* registration gate */
+.gate-head{text-align:center; padding:18px 6px 6px}
+.gate-ico{display:inline-grid; place-items:center; width:64px; height:64px; border-radius:50%;
+  background:var(--green-soft); color:var(--green); margin-bottom:12px}
+.gate-ico svg{width:30px;height:30px}
+.gate-head h1{font-size:20px; margin-bottom:8px}
+.gate-head p{font-size:13.5px; color:var(--ink-2); line-height:1.6}
+.gate-form{margin-top:16px}
+
 </style>
 </head>
 <body>
@@ -748,6 +757,21 @@ select.input{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://ww
     return item;
   }
 
+  /* ---------- member registration flag (this device) ---------- */
+  var MEMBER_KEY = 'tawader_member_v1';
+  function memberInfo() {
+    try {
+      var raw = localStorage.getItem(MEMBER_KEY);
+      if (!raw) return null;
+      var p = JSON.parse(raw);
+      return (p && p.phone) ? p : null;
+    } catch (e) { return null; }
+  }
+  function isRegistered() { return !!memberInfo(); }
+  function setRegistered(info) {
+    try { localStorage.setItem(MEMBER_KEY, JSON.stringify(info || {})); } catch (e) {}
+  }
+
   /* ---------- install hint ---------- */
   var HINT_KEY = 'tawader_install_hint_v1';
   function isStandalone() {
@@ -947,7 +971,7 @@ select.input{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://ww
     if (key) body.key = key;
     return api(body).then(function (j) {
       if (!j || j.ok !== true) {
-        var code = (j && j.error) || 'failed';
+        var code = (j && (j.code || j.error)) || 'failed';
         if (code === 'unauthorized') throw apiError('unauthorized', 'الحماية مش مفتوحة على التليفون ده');
         if (code === 'key already set') throw apiError('key-set', 'الحماية اتفعّلت على تليفون تاني');
         throw apiError(code, 'الخادم رفض الحفظ');
@@ -1133,6 +1157,7 @@ select.input{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://ww
     pendingCounts: pendingCounts, refreshPrivate: refreshPrivate, clearPrivate: clearPrivate,
     adminsOf: adminsOf, addAdmin: addAdmin, deleteAdmin: deleteAdmin,
     isStandalone: isStandalone, installDismissed: installDismissed, dismissInstall: dismissInstall,
+    memberInfo: memberInfo, isRegistered: isRegistered, setRegistered: setRegistered,
     approveMember: approveMember, deleteMember: deleteMember,
     API: API, POST_TYPE: POST_TYPE, TYPES: TYPES, toItem: toItem,
     getWriteKey: getWriteKey, setWriteKey: setWriteKey, genKey: genKey,
@@ -1214,8 +1239,34 @@ select.input{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://ww
       }).join('') + '</div></nav>';
   }
 
+  function gated() { return !A.isRegistered() && !A.isManager(); }
+
+  function gateHTML() {
+    return '<div class="gate-head"><span class="gate-ico">' + ICON.user + '</span>' +
+      '<h1>سجل بياناتك في الجمعية</h1>' +
+      '<p>قبل ما تشوف إعلانات الجمعية، سجل بياناتك مرة واحدة. مش هتحتاج تعملها تاني على التليفون ده.</p></div>' +
+      '<form class="card join-form gate-form" data-form="gate" novalidate>' +
+      '<div class="form-err"></div>' +
+      jf('gf_name', 'الاسم', '<input class="input" id="gf_name" name="name" type="text" placeholder="اسمك">') +
+      jf('gf_family', 'العائلة', '<input class="input" id="gf_family" name="family" type="text" placeholder="اسم العائلة">') +
+      jf('gf_phone', 'التليفون', '<input class="input" id="gf_phone" name="phone" type="tel" dir="ltr" inputmode="tel" style="text-align:left" placeholder="01xxxxxxxxx">') +
+      jf('gf_job', 'المهنة', '<input class="input" id="gf_job" name="job" type="text" placeholder="مثال: سباك">', '(اختياري)') +
+      jf('gf_area', 'المنطقة', '<input class="input" id="gf_area" name="area" type="text" placeholder="مثال: حي ثاني">', '(اختياري)') +
+      '<div class="field"><label>هل تحب تظهر في دليل الصنايعية؟</label>' +
+      '<div class="seg">' +
+      '<label class="seg-item"><input type="radio" name="craftsman" value="1"><span>نعم</span></label>' +
+      '<label class="seg-item"><input type="radio" name="craftsman" value="0" checked><span>لا</span></label>' +
+      '</div><div class="err"></div></div>' +
+      '<button class="btn btn-primary btn-block" type="submit" style="margin-top:18px">سجل وادخل</button>' +
+      '</form>';
+  }
+
   function render() {
     var app = document.getElementById('app');
+    if (gated()) {
+      app.innerHTML = topbarHTML() + '<main class="app page" id="main">' + gateHTML() + '</main>' + sheetHTML() + confirmHTML();
+      return;
+    }
     app.innerHTML = topbarHTML() + managerBarHTML() +
       '<main class="app page" id="main">' + syncHintHTML() + viewHTML() + '</main>' +
       navHTML() + sheetHTML() + confirmHTML();
@@ -1267,7 +1318,7 @@ select.input{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://ww
       notice +
       submitCardHTML() +
       craftCardHTML() +
-      joinCardHTML() +
+      (A.isRegistered() ? '' : joinCardHTML()) +
       contactHTML() +
       '<div class="tiles">' + tiles + '</div>' +
       '<div class="sec-head"><h2>آخر الإضافات</h2></div>' +
@@ -2444,6 +2495,48 @@ select.input{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://ww
     });
   }
 
+  /* ---------- registration gate ---------- */
+  function handleGate(form) {
+    var fd = new FormData(form);
+    var data = {
+      name: String(fd.get('name') || '').trim(),
+      family: String(fd.get('family') || '').trim(),
+      phone: String(fd.get('phone') || '').trim(),
+      job: String(fd.get('job') || '').trim(),
+      area: String(fd.get('area') || '').trim(),
+      craftsman: String(fd.get('craftsman') || '0') === '1'
+    };
+    clearErrs(form); formError(form, '');
+    var bad = false;
+    if (!data.name) { setErr(form, 'name', 'اكتب اسمك'); bad = true; }
+    if (!data.family) { setErr(form, 'family', 'اكتب اسم العائلة'); bad = true; }
+    var phone = A.normPhone(data.phone);
+    if (!/^01\d{9}$/.test(phone)) { setErr(form, 'phone', 'اكتب رقم موبايل مصري صح (11 رقم يبدأ بـ 01)'); bad = true; }
+    if (bad) return;
+    data.phone = phone;
+
+    busy(form, true, 'بنسجل…');
+    A.addMember(data).then(function () {
+      A.setRegistered({ phone: phone, name: data.name, family: data.family, at: Date.now() });
+      state.tab = 'home';
+      renderTop();
+      A.toast('أهلاً بيك في الجمعية');
+      A.refresh().catch(function () {});
+    }).catch(function (err) {
+      var code = String((err && err.code) || '');
+      if (/duplicate/i.test(code)) {
+        A.setRegistered({ phone: phone, name: data.name, family: data.family, at: Date.now(), known: true });
+        state.tab = 'home';
+        renderTop();
+        A.toast('رقمك متسجل عندنا، أهلاً بيك');
+        A.refresh().catch(function () {});
+        return;
+      }
+      busy(form, false);
+      formError(form, 'مش قادر أسجل دلوقتي. اتأكد من النت وجرب تاني.');
+    });
+  }
+
   /* ---------- public craftsman request ---------- */
   function handleCraft(form) {
     var fd = new FormData(form);
@@ -2676,6 +2769,7 @@ select.input{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://ww
     else if (kind === 'key') handleKey(form);
     else if (kind === 'join') handleJoin(form);
     else if (kind === 'addadmin') handleAddAdmin(form);
+    else if (kind === 'gate') handleGate(form);
     else if (kind === 'submit') handleSubmitEvent(form);
     else if (kind === 'craft') handleCraft(form);
   });
