@@ -2030,6 +2030,19 @@ select.input{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://ww
     });
   }
 
+  /* ---------- hidden gesture: five quick taps on the logo ---------- */
+  var tapCount = 0, tapStart = 0;
+  function onLogoTap() {
+    var now = Date.now();
+    if (!tapStart || now - tapStart > 3000) { tapStart = now; tapCount = 0; }
+    tapCount++;
+    if (tapCount < 5) return;
+    tapStart = 0;
+    tapCount = 0;
+    if (A.isManager()) { state.tab = 'admin'; renderTop(); return; }
+    openSheet({ kind: 'manager', err: '' });
+  }
+
   /* ---------- manager ---------- */
   function handleManager(form) {
     var mode = form.getAttribute('data-mode');
@@ -2707,11 +2720,7 @@ select.input{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://ww
       renderTop();
       return;
     }
-    if (act === 'manager') {
-      if (A.isManager()) { state.tab = 'admin'; renderTop(); }
-      else openSheet({ kind: 'manager', err: '' });
-      return;
-    }
+    if (act === 'manager') { onLogoTap(); return; }
     if (act === 'lock') { lockManager(); return; }
     if (act === 'setting') { openSheet({ kind: 'settings', key: t.getAttribute('data-key') }); return; }
     if (act === 'go-aza' || act === 'go-afrah' || act === 'go-sanaia' || act === 'go-news') {
