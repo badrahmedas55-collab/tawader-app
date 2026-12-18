@@ -1,0 +1,19 @@
+{
+  "name": "جمعية التوادر الخيرية بالإسماعيلية",
+  "short_name": "التوادر",
+  "description": "تطبيق جمعية التوادر الخيرية بالإسماعيلية: إعلانات العزاء والأفراح ودليل الصنايعية، وتواصل مباشر مع رئيس الجمعية.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F5F7F5",
+  "theme_color": "#0B6B4F",
+  "categories": ["social", "lifestyle"],
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
