@@ -714,7 +714,7 @@ select.input{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://ww
 
   /* ---------- shared backend (Google Apps Script + Sheet) ---------- */
   var API = 'https://script.google.com/macros/s/AKfycbwTBEMQWazCFLpjMbgF8N8Vqm6hPooLmq57upCZNYlBlUcgOxcTn6OCZOvoMx786o9u/exec';
-  var CACHE_KEY = 'tawader_cache_v1';
+  var CACHE_KEY = 'tawader_cache_v2';
   var TYPES = ['aza', 'afrah', 'sanaia', 'news'];
   var TAB = { aza: 'العزاء', afrah: 'الأفراح', sanaia: 'الصنايعية', news: 'الأخبار', settings: 'الإعدادات' };
   var POST_TYPE = { aza: 'عزاء', afrah: 'فرح', sanaia: 'صنايعي', news: 'خبر' };
@@ -773,7 +773,11 @@ select.input{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://ww
     return null;
   }
   function writeCache(d) {
-    try { localStorage.setItem(CACHE_KEY, JSON.stringify(d)); } catch (e) {}
+    try {
+      localStorage.setItem(CACHE_KEY, JSON.stringify({
+        entries: d.entries, settings: d.settings, fetchedAt: d.fetchedAt
+      }));
+    } catch (e) {}
   }
   function setRemote(d) {
     if (!d) return;
@@ -784,9 +788,7 @@ select.input{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://ww
         sanaia: (d.entries && d.entries.sanaia) || [],
         news: (d.entries && d.entries.news) || []
       },
-      members: (d.members || []).map(mapMember),
-      requests: (d.requests || []).map(mapRequest),
-      craftsmen: (d.craftsmen || []).map(mapCraftReq),
+
       settings: d.settings || {},
       fetchedAt: d.fetchedAt || 0
     };
@@ -870,9 +872,6 @@ select.input{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://ww
           out.entries[k] = (d[TAB[k]] || []).map(function (row) { return mapRow(k, row); });
         });
         out.settings = d[TAB.settings] || {};
-        out.members = d['الأعضاء'] || [];
-        out.requests = d['طلبات المناسبات'] || d['طلبات'] || d['الطلبات'] || [];
-        out.craftsmen = d['طلبات الصنايعية'] || d['طلبات دليل الصنايعية'] || [];
         return out;
       });
   }
@@ -954,6 +953,41 @@ select.input{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://ww
   function claimKey(k) { return api({ action: 'claimKey', key: k }); }
   function checkKey(k) {
     return api({ action: 'checkKey', key: k }).then(function (j) { return !!(j && j.ok === true); });
+  }
+
+  /* ---------- private data (manager mode only, never cached) ---------- */
+  function apiKeyed(payload) {
+    var body = {}, k;
+    for (k in payload) if (payload.hasOwnProperty(k)) body[k] = payload[k];
+    var key = getWriteKey();
+    if (key) body.key = key;
+    return api(body);
+  }
+
+  function refreshPrivate() {
+    var jobs = [
+      apiKeyed({ action: 'listMembers' }).then(function (j) {
+        return (j && j.ok && (j.members || j.data)) || null;
+      }).catch(function () { return null; }),
+      apiKeyed({ action: 'listEventRequests' }).then(function (j) {
+        return (j && j.ok && (j.requests || j.data)) || null;
+      }).catch(function () { return null; }),
+      apiKeyed({ action: 'listCraftsmanRequests' }).then(function (j) {
+        return (j && j.ok && (j.craftsmen || j.requests || j.data)) || null;
+      }).catch(function () { return null; })
+    ];
+    return Promise.all(jobs).then(function (res) {
+      remote.members = (res[0] || []).map(mapMember);
+      remote.requests = (res[1] || []).map(mapRequest);
+      remote.craftsmen = (res[2] || []).map(mapCraftReq);
+      return remote;
+    });
+  }
+
+  function clearPrivate() {
+    remote.members = [];
+    remote.requests = [];
+    remote.craftsmen = [];
   }
 
   /* ---------- settings (from the sheet, with local defaults) ---------- */
@@ -1075,7 +1109,7 @@ select.input{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://ww
     requestsOf: requestsOf, submitEvent: submitEvent, approveEvent: approveEvent, rejectEvent: rejectEvent,
     craftRequestsOf: craftRequestsOf, submitCraftsman: submitCraftsman,
     approveCraftsman: approveCraftsman, rejectCraftsman: rejectCraftsman,
-    pendingCounts: pendingCounts,
+    pendingCounts: pendingCounts, refreshPrivate: refreshPrivate, clearPrivate: clearPrivate,
     isStandalone: isStandalone, installDismissed: installDismissed, dismissInstall: dismissInstall,
     approveMember: approveMember, deleteMember: deleteMember,
     API: API, POST_TYPE: POST_TYPE, TYPES: TYPES, toItem: toItem,
@@ -1855,7 +1889,19 @@ select.input{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://ww
     box.textContent = msg || '';
     if (msg) box.classList.add('show'); else box.classList.remove('show');
   }
+  function refreshPrivateData() {
+    if (!A.isManager()) { A.clearPrivate(); return Promise.resolve(null); }
+    return A.refreshPrivate().then(function () {
+      render();
+      return refreshPending();
+    }).catch(function () { return null; });
+  }
+
   function refreshPending() {
+    if (!A.isManager()) {
+      state.pending = { total: 0, events: 0, members: 0 };
+      return Promise.resolve(state.pending);
+    }
     return A.pendingCounts().then(function (c) {
       state.pending = c;
       render();
@@ -1874,7 +1920,7 @@ select.input{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://ww
     render();
     p.then(function () {
       render();
-      refreshPending();
+      if (A.isManager()) refreshPrivateData();
       A.toast('تم التحديث');
     }).catch(function () {
       render();
@@ -1926,6 +1972,8 @@ select.input{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://ww
 
   function lockManager() {
     A.setManager(false);
+    A.clearPrivate();
+    state.pending = { total: 0, events: 0, members: 0 };
     state.sheet = null;
     state.tab = 'home';
     renderTop();
@@ -1969,6 +2017,7 @@ select.input{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://ww
       state.sheet = null;
       render();
       A.toast('اتفتحت الحماية على التليفون ده');
+      refreshPrivateData();
     }).catch(function () {
       busy(form, false);
       formError(form, 'مش قادر أتأكد من الكود. اتأكد من النت وجرب تاني.');
@@ -1990,6 +2039,7 @@ select.input{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://ww
   function runKeyCheck() {
     refreshKeyState().then(function (st) {
       if (st === 'claimed' && !A.getWriteKey()) openSheet({ kind: 'key' });
+      refreshPrivateData();
     });
   }
 
@@ -2001,6 +2051,7 @@ select.input{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://ww
       if (j && j.ok === true) {
         A.setWriteKey(k);
         A.toast('الحماية اتفعّلت على التليفون ده');
+        setTimeout(refreshPrivateData, 0);
       } else if (j && j.error === 'key already set') {
         A.toast('الحماية اتفعّلت على تليفون تاني');
       } else {
@@ -2021,6 +2072,7 @@ select.input{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://ww
     A.claimKey(k).then(function (j) {
       if (j && j.ok === true) {
         A.toast('الحماية اتفعّلت بالكود اللي على التليفون');
+        setTimeout(refreshPrivateData, 0);
       } else if (j && j.error === 'key already set') {
         A.toast('الحماية اتفعّلت على تليفون تاني بكود مختلف');
       } else {
@@ -2252,7 +2304,7 @@ select.input{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://ww
     }).then(function () {
       render();
       A.toast('اتنشر');
-      refreshPending();
+      refreshPrivateData();
     }).catch(function (err) {
       render();
       A.toast(err && err.code === 'unauthorized' ? 'الحماية مش مفتوحة على التليفون ده' : 'مش قادر ينشر. جرب تاني.');
@@ -2267,7 +2319,7 @@ select.input{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://ww
     }).then(function () {
       render();
       A.toast('اتلغى');
-      refreshPending();
+      refreshPrivateData();
     }).catch(function (err) {
       render();
       A.toast(err && err.code === 'unauthorized' ? 'الحماية مش مفتوحة على التليفون ده' : 'مش قادر يلغي. جرب تاني.');
@@ -2315,7 +2367,7 @@ select.input{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://ww
     if (!A.isManager()) { A.toast('وضع المدير مقفول'); return; }
     if (btn) { btn.disabled = true; btn.textContent = 'بيضيف…'; }
     A.approveCraftsman(row).then(function () { return A.refresh().catch(function () {}); })
-      .then(function () { render(); A.toast('اتضاف لدليل الصنايعية'); refreshPending(); })
+      .then(function () { render(); A.toast('اتضاف لدليل الصنايعية'); refreshPrivateData(); })
       .catch(function (err) {
         render();
         A.toast(err && err.code === 'unauthorized' ? 'الحماية مش مفتوحة على التليفون ده' : 'مش قادر يضيف. جرب تاني.');
@@ -2326,7 +2378,7 @@ select.input{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://ww
     if (!A.isManager()) { A.toast('وضع المدير مقفول'); return; }
     if (btn) { btn.disabled = true; btn.textContent = 'بيلغي…'; }
     A.rejectCraftsman(row).then(function () { return A.refresh().catch(function () {}); })
-      .then(function () { render(); A.toast('اتلغى'); refreshPending(); })
+      .then(function () { render(); A.toast('اتلغى'); refreshPrivateData(); })
       .catch(function (err) {
         render();
         A.toast(err && err.code === 'unauthorized' ? 'الحماية مش مفتوحة على التليفون ده' : 'مش قادر يلغي. جرب تاني.');
@@ -2380,7 +2432,7 @@ select.input{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://ww
     }).then(function () {
       render();
       A.toast('اتضاف لدليل الصنايعية');
-      refreshPending();
+      refreshPrivateData();
     }).catch(function (err) {
       render();
       A.toast(err && err.code === 'unauthorized'
@@ -2404,7 +2456,7 @@ select.input{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://ww
           state.confirm = null;
           render();
           A.toast('اتحذف');
-          refreshPending();
+          refreshPrivateData();
         }).catch(function (err) {
           state.confirm = null;
           render();
@@ -2581,7 +2633,7 @@ select.input{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://ww
     state.tab = 'home';
     var p = A.refresh();
     renderTop();
-    p.then(function () { render(); refreshPending(); }).catch(function () { render(); refreshPending(); });
+    p.then(function () { render(); }).catch(function () { render(); });
     if (A.isManager()) runKeyCheck();
     ensureManifest();
     registerSW();
