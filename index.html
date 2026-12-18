@@ -431,6 +431,9 @@ select.input{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://ww
 
 .key-clear{margin-top:8px; width:100%}
 
+.date-echo{font-size:12.5px; color:var(--ink-3); margin-top:6px}
+.code-big{font-size:16px; line-height:1.9; letter-spacing:.5px; text-align:center}
+
 </style>
 </head>
 <body>
@@ -725,7 +728,7 @@ select.input{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://ww
     news: { title: 'العنوان', text: 'نص', date: 'التاريخ', place: 'المكان', maps: 'لينك الخريطة' }
   };
 
-  var remote = { entries: { aza: [], afrah: [], sanaia: [], news: [] }, members: [], requests: [], craftsmen: [], settings: {}, fetchedAt: 0 };
+  var remote = { entries: { aza: [], afrah: [], sanaia: [], news: [] }, members: [], requests: [], craftsmen: [], admins: [], settings: {}, fetchedAt: 0 };
   var syncState = 'idle';   /* idle | syncing | ok | stale | offline */
 
   function mapRow(type, row) {
@@ -792,6 +795,15 @@ select.input{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://ww
       settings: d.settings || {},
       fetchedAt: d.fetchedAt || 0
     };
+  }
+
+  function mapAdmin(row) {
+    var name = '';
+    var keys = ['الاسم', 'name', 'اسم الأدمن', 'admin'];
+    for (var i = 0; i < keys.length; i++) {
+      if (row[keys[i]] != null && String(row[keys[i]]).trim() !== '') { name = String(row[keys[i]]).trim(); break; }
+    }
+    return { id: 'admin:' + row._row, row: row._row, name: name };
   }
 
   function mapCraftReq(row) {
@@ -974,12 +986,16 @@ select.input{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://ww
       }).catch(function () { return null; }),
       apiKeyed({ action: 'listCraftsmanRequests' }).then(function (j) {
         return (j && j.ok && (j.craftsmen || j.requests || j.data)) || null;
+      }).catch(function () { return null; }),
+      apiKeyed({ action: 'listAdmins' }).then(function (j) {
+        return (j && j.ok && (j.admins || j.data)) || null;
       }).catch(function () { return null; })
     ];
     return Promise.all(jobs).then(function (res) {
       remote.members = (res[0] || []).map(mapMember);
       remote.requests = (res[1] || []).map(mapRequest);
       remote.craftsmen = (res[2] || []).map(mapCraftReq);
+      remote.admins = (res[3] || []).map(mapAdmin);
       return remote;
     });
   }
@@ -988,7 +1004,12 @@ select.input{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://ww
     remote.members = [];
     remote.requests = [];
     remote.craftsmen = [];
+    remote.admins = [];
   }
+
+  function adminsOf() { return remote.admins || []; }
+  function addAdmin(name) { return post({ action: 'addAdmin', name: String(name || '').trim() }); }
+  function deleteAdmin(row) { return post({ action: 'deleteAdmin', row: Number(row) }); }
 
   /* ---------- settings (from the sheet, with local defaults) ---------- */
   function setting(key) {
@@ -1110,6 +1131,7 @@ select.input{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://ww
     craftRequestsOf: craftRequestsOf, submitCraftsman: submitCraftsman,
     approveCraftsman: approveCraftsman, rejectCraftsman: rejectCraftsman,
     pendingCounts: pendingCounts, refreshPrivate: refreshPrivate, clearPrivate: clearPrivate,
+    adminsOf: adminsOf, addAdmin: addAdmin, deleteAdmin: deleteAdmin,
     isStandalone: isStandalone, installDismissed: installDismissed, dismissInstall: dismissInstall,
     approveMember: approveMember, deleteMember: deleteMember,
     API: API, POST_TYPE: POST_TYPE, TYPES: TYPES, toItem: toItem,
@@ -1256,10 +1278,16 @@ select.input{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://ww
   function installHintHTML() {
     if (A.installDismissed() || A.isStandalone()) return '';
     var ua = navigator.userAgent || '';
-    var ios = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-    var txt = ios
-      ? 'من سفاري: زرار المشاركة ثم «إضافة إلى الشاشة الرئيسية».'
-      : 'من قائمة المتصفح (⋮) اختار «إضافة إلى الشاشة الرئيسية» أو «تثبيت التطبيق».';
+    var isIOS = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    var isAndroid = /Android/i.test(ua);
+    var txt;
+    if (isIOS) {
+      txt = 'من سفاري: زرار المشاركة ثم «إضافة إلى الشاشة الرئيسية».';
+    } else if (isAndroid) {
+      txt = 'من قائمة المتصفح (⋮) اختار «إضافة إلى الشاشة الرئيسية» أو «تثبيت التطبيق».';
+    } else {
+      txt = 'من قائمة المتصفح أو زرار المشاركة، اختار «إضافة إلى الشاشة الرئيسية».';
+    }
     return '<div class="install-hint">' + ICON.install +
       '<span><b>ثبّت التطبيق على تليفونك</b>' + esc(txt) + '</span>' +
       '<button type="button" class="ih-close" data-act="dismiss-install" aria-label="إغلاق">' + ICON.close + '</button></div>';
@@ -1306,7 +1334,7 @@ select.input{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://ww
       return '<div class="join-done">' +
         '<span class="join-done-ico">' + ICON.check + '</span>' +
         '<h2>تم إرسال الطلب</h2>' +
-        '<p>هيظهر بعد موافقة الجمعية.</p>' +
+        '<p>' + (state.submitDate ? 'المناسبة يوم ' + esc(state.submitDate) + ' — ' : '') + 'هيظهر بعد موافقة الجمعية.</p>' +
         '<button class="btn btn-primary btn-block" type="button" data-act="nav" data-tab="home">رجوع للرئيسية</button>' +
         '</div>';
     }
@@ -1321,7 +1349,9 @@ select.input{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://ww
       '</div><div class="err"></div></div>' +
       jf('sf_family', 'العائلة', '<input class="input" id="sf_family" name="family" type="text" placeholder="اسم العائلة">') +
       jf('sf_text', 'النص', '<input class="input" id="sf_text" name="text" type="text" placeholder="مثال: الحاج محمود الشافعي">', '(اختياري)') +
-      jf('sf_date', 'التاريخ', '<input class="input" id="sf_date" name="date" type="date">') +
+      '<div class="field"><label for="sf_date">تاريخ المناسبة</label>' +
+      '<input class="input" id="sf_date" name="date" type="date">' +
+      '<div class="date-echo" id="date_echo">يوم / شهر / سنة — مثال: 20/12/2026</div><div class="err"></div></div>' +
       jf('sf_place', 'المكان', '<input class="input" id="sf_place" name="place" type="text" placeholder="مثال: مسجد الرحمة، شارع الثلاثيني">') +
       '<button class="btn btn-primary btn-block" type="submit" style="margin-top:18px">ابعت الطلب</button>' +
       '</form>';
@@ -1538,6 +1568,24 @@ select.input{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://ww
       '<div class="group-card members-card">' + body + '</div>';
   }
 
+  function adminsHTML() {
+    var list = A.adminsOf();
+    var body = list.length
+      ? list.map(function (a) {
+          return '<div class="member-row">' +
+            '<div class="member-main"><b>' + esc(a.name || 'بدون اسم') + '</b>' +
+            '<span class="member-meta">أدمن</span></div>' +
+            '<button class="btn btn-danger btn-sm" type="button" data-act="del-admin" data-row="' + esc(a.row) + '" data-name="' + esc(a.name || '') + '">' + ICON.trash + 'حذف</button>' +
+            '</div>';
+        }).join('')
+      : '<p class="key-note">مفيش أدمن غيرك.</p>';
+    return '<div class="group-label">الأدمن' + (list.length ? ' · ' + list.length : '') + '</div>' +
+      '<div class="group-card members-card">' + body + '</div>' +
+      '<div class="group-card" style="margin-top:10px">' +
+      '<button class="btn btn-ghost btn-block key-act" type="button" data-act="add-admin" style="margin:12px 16px 14px; width:calc(100% - 32px)">' + ICON.plus + 'أضف أدمن</button>' +
+      '</div>';
+  }
+
   function membersHTML() {
     var list = A.membersOf();
     var crafts = A.craftRequestsOf();
@@ -1706,6 +1754,7 @@ select.input{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://ww
       rows('lock', 'تغيير كلمة سر المدير', 'الكلمة محفوظة على الجهاز ده', 'pass') +
       rows('logout', 'خروج من وضع المدير', 'التطبيق يرجع للعرض بس', 'lock') +
       '</div>' +
+      adminsHTML() +
 
       '<p class="credit">تطوير: <b>بدر أحمد صبري أبو الشيخ</b> — العتامنة</p>';
   }
@@ -1781,6 +1830,8 @@ select.input{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://ww
     if (s.kind === 'pass') return passSheet();
     if (s.kind === 'settings') return settingsSheet(s);
     if (s.kind === 'key') return keySheet(s);
+    if (s.kind === 'addadmin') return addAdminSheet(s);
+    if (s.kind === 'admincode') return adminCodeSheet(s);
     return '';
   }
 
@@ -1994,6 +2045,72 @@ select.input{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://ww
       render();
       A.toast('اتغيرت كلمة السر');
     });
+  }
+
+  /* ---------- admins ---------- */
+  function addAdminSheet(s) {
+    return sheetWrap(head('أضف أدمن') +
+      '<p class="sheet-note">اكتب اسم الأدمن. هيتعمل له كود، وتبعتهوله واتساب وهو يلصقه مرة واحدة في التطبيق.</p>' +
+      '<form data-form="addadmin" novalidate>' +
+      '<div class="form-err' + (s.err ? ' show' : '') + '">' + esc(s.err || '') + '</div>' +
+      fieldHTML('name', 'اسم الأدمن', '<input class="input" id="sf_name" name="name" type="text" placeholder="مثال: محمد عبد الله">') +
+      actions('اعمل الكود') + '</form>');
+  }
+
+  function adminCodeSheet(s) {
+    return sheetWrap(head('كود الأدمن') +
+      '<p class="sheet-note">' + esc(s.name || '') + ' — ابعتله الكود ده واتساب، وهو يلصقه مرة واحدة في التطبيق.</p>' +
+      '<code class="key-val code-big" dir="ltr">' + esc(s.code || '') + '</code>' +
+      '<button class="btn btn-soft btn-block key-copy" type="button" data-act="copy-code" data-code="' + esc(s.code || '') + '">' + ICON.copy + 'انسخ الكود</button>' +
+      '<div class="sheet-actions"><button class="btn btn-primary" type="button" data-act="close">تم</button></div>');
+  }
+
+  function handleAddAdmin(form) {
+    var name = String(new FormData(form).get('name') || '').trim();
+    clearErrs(form); formError(form, '');
+    if (name.length < 3) { setErr(form, 'name', 'اكتب اسم الأدمن'); return; }
+    busy(form, true, 'بيعمل الكود…');
+    A.addAdmin(name).then(function (j) {
+      var code = (j && (j.code || j.adminCode || j.key)) || '';
+      state.sheet = { kind: 'admincode', name: name, code: code };
+      render();
+      A.toast('اتعمل كود الأدمن');
+      refreshPrivateData();
+    }).catch(function (err) {
+      busy(form, false);
+      var code = (err && err.code) || '';
+      if (code === 'unauthorized' || code === 'not_owner') {
+        formError(form, 'التليفون ده مش صاحب مفتاح الجمعية، فمش يقدر يضيف أدمن.');
+        return;
+      }
+      formError(form, (err && err.message) || 'مش قادر أضيف الأدمن. جرب تاني.');
+    });
+  }
+
+  function deleteAdmin(row, name) {
+    if (!A.isManager()) { A.toast('وضع المدير مقفول'); return; }
+    askConfirm({
+      title: 'تحذف الأدمن؟',
+      body: 'هيتشال ' + (name ? name + ' ' : '') + 'ومش هيقدر يعدل من التليفون بتاعه.',
+      okLabel: 'احذف', danger: true,
+      onYes: function () {
+        var btn = document.querySelector('[data-act="confirm-yes"]');
+        if (btn) { btn.disabled = true; btn.textContent = 'بيحذف…'; }
+        A.deleteAdmin(row).then(function () { return A.refresh().catch(function () {}); })
+          .then(function () { state.confirm = null; render(); A.toast('اتحذف'); refreshPrivateData(); })
+          .catch(function (err) {
+            state.confirm = null; render();
+            A.toast(err && err.code === 'unauthorized' ? 'التليفون ده مش صاحب المفتاح' : 'مش قادر يحذف. جرب تاني.');
+          });
+      }
+    });
+  }
+
+  function copyCode(code) {
+    var done = function () { A.toast('اتنسخ الكود'); };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(code).then(done).catch(done);
+    } else { done(); }
   }
 
   /* ---------- write key ---------- */
@@ -2286,6 +2403,7 @@ select.input{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://ww
     busy(form, true, 'بيبعت…');
     A.submitEvent(data).then(function () {
       state.submitDone = true;
+      state.submitDate = A.fmtDate(data.date);
       state.tab = 'submit';
       renderTop();
       A.toast('تم إرسال الطلب');
@@ -2523,6 +2641,9 @@ select.input{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://ww
     if (act === 'pass') { openSheet({ kind: 'pass' }); return; }
     if (act === 'key') { openSheet({ kind: 'key' }); return; }
     if (act === 'claim') { doClaim(); return; }
+    if (act === 'add-admin') { openSheet({ kind: 'addadmin', err: '' }); return; }
+    if (act === 'del-admin') { deleteAdmin(t.getAttribute('data-row'), t.getAttribute('data-name')); return; }
+    if (act === 'copy-code') { copyCode(t.getAttribute('data-code') || ''); return; }
     if (act === 'dismiss-install') { A.dismissInstall(); render(); return; }
     if (act === 'del-member') { deleteMember(t.getAttribute('data-row'), t.getAttribute('data-name')); return; }
     if (act === 'approve-member') { approveMember(t.getAttribute('data-row'), t); return; }
@@ -2554,8 +2675,18 @@ select.input{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://ww
     else if (kind === 'setting') handleSetting(form);
     else if (kind === 'key') handleKey(form);
     else if (kind === 'join') handleJoin(form);
+    else if (kind === 'addadmin') handleAddAdmin(form);
     else if (kind === 'submit') handleSubmitEvent(form);
     else if (kind === 'craft') handleCraft(form);
+  });
+
+  document.addEventListener('change', function (ev) {
+    var t = ev.target;
+    if (!t || t.id !== 'sf_date') return;
+    var echo = document.getElementById('date_echo');
+    if (!echo) return;
+    var v = String(t.value || '');
+    echo.textContent = v ? A.fmtDate(v) : 'يوم / شهر / سنة — مثال: 20/12/2026';
   });
 
   document.addEventListener('input', function (ev) {
