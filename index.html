@@ -371,6 +371,66 @@ select.input{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://ww
 .key-note{font-size:12.5px; line-height:1.6; color:var(--ink-3); margin-top:10px}
 .key-act{margin-top:12px; width:100%}
 
+/* join */
+.join-card{display:flex; align-items:center; gap:12px; width:100%; text-align:start; margin:14px 0 0;
+  background:#fff; border:1px solid var(--line); border-radius:16px; padding:14px; cursor:pointer}
+.join-card:active{background:#F6F8F7}
+.join-ico{width:42px;height:42px;border-radius:13px;background:var(--green-soft);color:var(--green);display:grid;place-items:center;flex:0 0 auto}
+.join-ico svg{width:22px;height:22px}
+.join-body{flex:1; display:flex; flex-direction:column; gap:2px; min-width:0}
+.join-body b{font-size:15px; color:var(--ink)}
+.join-body span{font-size:12.5px; color:var(--ink-3)}
+.join-card > svg{width:18px;height:18px;color:#A9B5B0;flex:0 0 auto}
+.link-back{display:inline-flex; align-items:center; gap:4px; background:none; border:0; padding:6px 0; color:var(--ink-3); font-size:13.5px; font-weight:600}
+.link-back svg{width:16px;height:16px; transform:rotate(180deg)}
+.join-form{padding:16px; margin-top:12px}
+.join-done{text-align:center; padding:36px 18px; background:#fff; border:1px solid var(--line); border-radius:18px; margin-top:20px}
+.join-done-ico{display:inline-grid; place-items:center; width:64px; height:64px; border-radius:50%; background:var(--green-soft); color:var(--green); margin-bottom:14px}
+.join-done-ico svg{width:32px;height:32px}
+.join-done h2{font-size:20px; margin-bottom:8px}
+.join-done p{font-size:14px; color:var(--ink-2); margin-bottom:20px}
+.seg{display:flex; gap:10px; margin-top:8px}
+.seg-item{flex:1; position:relative; display:block; cursor:pointer}
+.seg-item input{position:absolute; opacity:0; inset:0}
+.seg-item span{display:block; text-align:center; padding:13px 10px; border:1.5px solid var(--line); border-radius:12px; font-weight:600; color:var(--ink-2); background:#fff}
+.seg-item input:checked + span{border-color:var(--green); color:var(--green); background:var(--green-soft)}
+/* members */
+.members-card{padding:4px 0}
+.member-row{display:flex; align-items:center; gap:10px; padding:12px 16px; border-bottom:1px solid var(--line)}
+.member-row:last-child{border-bottom:0}
+.member-main{flex:1; display:flex; flex-direction:column; gap:3px; min-width:0; font-size:14px}
+.member-main b{font-size:14.5px; color:var(--ink)}
+.member-fam{font-size:12.5px; color:var(--ink-3)}
+.member-tel{font-size:13px; color:var(--green); font-weight:600}
+.member-meta{font-size:12.5px; color:var(--ink-3)}
+.member-row .btn{flex:0 0 auto}
+
+.req-actions{display:flex; flex-direction:column; gap:8px; flex:0 0 auto}
+.req-actions .btn{min-height:40px; padding:8px 12px}
+.member-row.req{align-items:flex-start}
+
+.req-kind{align-self:flex-start; font-size:11px; font-weight:700; color:#8A6C15; background:var(--gold-soft);
+  border-radius:8px; padding:2px 8px; margin-bottom:2px}
+
+.nav-badge{position:absolute; top:6px; inset-inline-end:calc(50% - 22px); min-width:18px; height:18px; padding:0 5px;
+  border-radius:9px; background:#C43B3B; color:#fff; font-size:11px; font-weight:700; line-height:18px; text-align:center;
+  box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.pending-line{display:flex; align-items:center; gap:8px; background:#FDF3E2; border:1px solid #F1DFBC; color:#7A5A12;
+  border-radius:12px; padding:11px 14px; font-size:13.5px; font-weight:600; margin-bottom:14px}
+.pending-line svg{width:18px;height:18px;flex:0 0 auto}
+
+/* install hint */
+.install-hint{display:flex; align-items:flex-start; gap:10px; background:#fff; border:1px solid var(--line);
+  border-radius:14px; padding:12px 14px; margin:14px 0 0; font-size:12.5px; line-height:1.6; color:var(--ink-2)}
+.install-hint > svg{width:20px; height:20px; flex:0 0 auto; color:var(--green); margin-top:1px}
+.install-hint span{flex:1}
+.install-hint b{display:block; font-size:13px; color:var(--ink); margin-bottom:2px}
+.ih-close{flex:0 0 auto; width:28px; height:28px; border-radius:50%; border:0; background:#F1F4F2; color:#7C8A84;
+  display:grid; place-items:center; padding:0}
+.ih-close svg{width:14px; height:14px}
+
+.key-clear{margin-top:8px; width:100%}
+
 </style>
 </head>
 <body>
@@ -410,6 +470,7 @@ select.input{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://ww
     pencil: S('<path d="M4.4 19.6h3.4L19 8.4a2.2 2.2 0 0 0-3.1-3.1L4.7 16.5z"/><path d="M14.6 6.6 17.7 9.7"/>'),
     trash: S('<path d="M4.6 6.6h14.8M9.4 6.6V4.4h5.2v2.2M6.6 6.6l.9 12.2a1.8 1.8 0 0 0 1.8 1.6h5.4a1.8 1.8 0 0 0 1.8-1.6l.9-12.2"/>'),
     close: S('<path d="M6 6l12 12M18 6 6 18"/>'),
+    check: S('<path d="m5 12.6 4.4 4.4L19 7.4"/>'),
     copy: S('<rect x="9" y="9" width="10.4" height="10.4" rx="2.2"/><path d="M15 6.6V5.4a1.8 1.8 0 0 0-1.8-1.8H5.4a1.8 1.8 0 0 0-1.8 1.8v7.8a1.8 1.8 0 0 0 1.8 1.8h1.2"/>'),
     chevron: S('<path d="M14.5 6 8.5 12l6 6"/>'),
     info: S('<circle cx="12" cy="12" r="8.6"/><path d="M12 11v5.4M12 7.8v.2"/>'),
@@ -430,7 +491,8 @@ select.input{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://ww
   var db = null;
   var manager = false;
   var storageOK = true;
-  var state = { tab: 'home', q: '', sheet: null, confirm: null, keyState: 'unknown' };
+  var state = { tab: 'home', q: '', sheet: null, confirm: null, keyState: 'unknown', joinDone: false,
+    submitDone: false, pending: { total: 0, events: 0, members: 0 } };
   var deferredPrompt = null;
 
   var SECTIONS = {
@@ -663,7 +725,7 @@ select.input{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://ww
     news: { title: 'العنوان', text: 'نص', date: 'التاريخ', place: 'المكان', maps: 'لينك الخريطة' }
   };
 
-  var remote = { entries: { aza: [], afrah: [], sanaia: [], news: [] }, settings: {}, fetchedAt: 0 };
+  var remote = { entries: { aza: [], afrah: [], sanaia: [], news: [] }, members: [], requests: [], settings: {}, fetchedAt: 0 };
   var syncState = 'idle';   /* idle | syncing | ok | stale | offline */
 
   function mapRow(type, row) {
@@ -681,6 +743,23 @@ select.input{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://ww
       item[f[k]] = String(data[k] == null ? '' : data[k]).trim();
     }
     return item;
+  }
+
+  /* ---------- install hint ---------- */
+  var HINT_KEY = 'tawader_install_hint_v1';
+  function isStandalone() {
+    try {
+      if (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) return true;
+      if (window.matchMedia && window.matchMedia('(display-mode: fullscreen)').matches) return true;
+      if (navigator.standalone) return true;
+    } catch (e) {}
+    return false;
+  }
+  function installDismissed() {
+    try { return localStorage.getItem(HINT_KEY) === '1'; } catch (e) { return false; }
+  }
+  function dismissInstall() {
+    try { localStorage.setItem(HINT_KEY, '1'); } catch (e) {}
   }
 
   function readCache() {
@@ -705,8 +784,56 @@ select.input{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://ww
         sanaia: (d.entries && d.entries.sanaia) || [],
         news: (d.entries && d.entries.news) || []
       },
+      members: (d.members || []).map(mapMember),
+      requests: (d.requests || []).map(mapRequest),
       settings: d.settings || {},
       fetchedAt: d.fetchedAt || 0
+    };
+  }
+
+  function mapRequest(row) {
+    var g = function () {
+      for (var i = 0; i < arguments.length; i++) {
+        var v = row[arguments[i]];
+        if (v != null && String(v).trim() !== '') return String(v).trim();
+      }
+      return '';
+    };
+    return {
+      id: 'req:' + row._row,
+      row: row._row,
+      data: {
+        kind: g('النوع', 'kind', 'type'),
+        family: g('العائلة', 'family'),
+        text: g('النص', 'نص', 'text'),
+        date: g('التاريخ', 'date'),
+        place: g('المكان', 'place')
+      }
+    };
+  }
+
+  function mapMember(row) {
+    var g = function () {
+      for (var i = 0; i < arguments.length; i++) {
+        var v = row[arguments[i]];
+        if (v != null && String(v).trim() !== '') return String(v).trim();
+      }
+      return '';
+    };
+    var crafts = g('صنايعي', 'craftsman', 'الصنايعية', 'inGuide');
+    var appr = g('موافق', 'approved', 'معتمد', 'approvedInGuide');
+    return {
+      id: 'member:' + row._row,
+      row: row._row,
+      data: {
+        name: g('الاسم', 'name'),
+        family: g('العائلة', 'family'),
+        phone: g('التليفون', 'phone'),
+        job: g('المهنة', 'job'),
+        area: g('المنطقة', 'area'),
+        craftsman: /^(نعم|true|1|yes|y)$/i.test(crafts),
+        approved: /^(نعم|true|1|yes|y|approved)$/i.test(appr)
+      }
     };
   }
 
@@ -722,6 +849,8 @@ select.input{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://ww
           out.entries[k] = (d[TAB[k]] || []).map(function (row) { return mapRow(k, row); });
         });
         out.settings = d[TAB.settings] || {};
+        out.members = d['الأعضاء'] || [];
+        out.requests = d['طلبات المناسبات'] || d['طلبات'] || d['الطلبات'] || [];
         return out;
       });
   }
@@ -821,6 +950,56 @@ select.input{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://ww
   function allEntries() {
     return entriesOf('aza').concat(entriesOf('afrah'), entriesOf('sanaia'), entriesOf('news'));
   }
+  function membersOf() { return remote.members || []; }
+  function requestsOf() { return remote.requests || []; }
+  function submitEvent(data) {
+    return post({
+      action: 'submitEvent',
+      kind: String(data.kind || '').trim(),
+      family: String(data.family || '').trim(),
+      text: String(data.text || '').trim(),
+      date: String(data.date || '').trim(),
+      place: String(data.place || '').trim()
+    });
+  }
+  function pendingCounts() {
+    return api({ action: 'pendingCounts' }).then(function (j) {
+      if (!j || j.ok !== true) throw apiError('pending', 'failed');
+      var ev = 0, mem = 0;
+      var num = function (v) { var n = Number(v); return isNaN(n) ? 0 : n; };
+      if (j.counts && typeof j.counts === 'object') {
+        ev = num(j.counts.events != null ? j.counts.events : j.counts.eventRequests);
+        mem = num(j.counts.members != null ? j.counts.members : j.counts.craftsmen);
+      } else {
+        ev = num(j.events != null ? j.events : (j.pendingEvents != null ? j.pendingEvents : j.eventRequests));
+        mem = num(j.members != null ? j.members : (j.craftsmen != null ? j.craftsmen : j.pendingMembers));
+      }
+      if (!ev && !mem && j.pending != null) return { total: num(j.pending), events: 0, members: 0 };
+      return { total: ev + mem, events: ev, members: mem };
+    });
+  }
+
+  function approveEvent(row) { return post({ action: 'approveEvent', row: Number(row) }); }
+  function rejectEvent(row) { return post({ action: 'rejectEvent', row: Number(row) }); }
+  function memberCount() { return membersOf().length; }
+  function addMember(data) {
+    return post({
+      action: 'addMember',
+      name: String(data.name || '').trim(),
+      family: String(data.family || '').trim(),
+      phone: String(data.phone || '').trim(),
+      job: String(data.job || '').trim(),
+      area: String(data.area || '').trim(),
+      craftsman: !!data.craftsman
+    });
+  }
+  function approveMember(row) {
+    return post({ action: 'approveMember', row: Number(row) });
+  }
+  function deleteMember(row) {
+    return post({ action: 'deleteMember', row: Number(row) });
+  }
+
   function findEntry(id) {
     var all = allEntries();
     for (var i = 0; i < all.length; i++) if (all[i].id === id) return all[i];
@@ -857,6 +1036,11 @@ select.input{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://ww
     assocName: assocName, contactNumber: contactNumber,
     homeNotice: homeNotice, facebookUrl: facebookUrl, setting: setting,
     entriesOf: entriesOf, allEntries: allEntries, countOf: countOf, findEntry: findEntry,
+    membersOf: membersOf, memberCount: memberCount, addMember: addMember,
+    requestsOf: requestsOf, submitEvent: submitEvent, approveEvent: approveEvent, rejectEvent: rejectEvent,
+    pendingCounts: pendingCounts,
+    isStandalone: isStandalone, installDismissed: installDismissed, dismissInstall: dismissInstall,
+    approveMember: approveMember, deleteMember: deleteMember,
     API: API, POST_TYPE: POST_TYPE, TYPES: TYPES, toItem: toItem,
     getWriteKey: getWriteKey, setWriteKey: setWriteKey, genKey: genKey,
     keyStatus: keyStatus, claimKey: claimKey, checkKey: checkKey,
@@ -888,6 +1072,8 @@ select.input{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://ww
   function pageTitle() {
     if (state.tab === 'home') return 'الرئيسية';
     if (state.tab === 'admin') return 'الإدارة';
+    if (state.tab === 'join') return 'انضم للجمعية';
+    if (state.tab === 'submit') return 'أضف مناسبة';
     return SECTIONS[state.tab] ? SECTIONS[state.tab].label : '';
   }
   function contactWa() { return A.waHref(A.contactNumber()); }
@@ -927,8 +1113,10 @@ select.input{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://ww
     return '<nav class="nav" aria-label="التنقل الرئيسي"><div class="nav-inner">' +
       navItems().map(function (n) {
         var cur = state.tab === n.tab ? ' aria-current="page"' : '';
+        var badge = (n.tab === 'admin' && state.pending && state.pending.total > 0)
+          ? '<span class="nav-badge">' + (state.pending.total > 99 ? '99+' : state.pending.total) + '</span>' : '';
         return '<button class="nav-item" type="button" data-act="nav" data-tab="' + n.tab + '"' + cur + '>' +
-          ICON[n.icon] + '<span>' + n.label + '</span></button>';
+          ICON[n.icon] + badge + '<span>' + n.label + '</span></button>';
       }).join('') + '</div></nav>';
   }
 
@@ -941,6 +1129,8 @@ select.input{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://ww
 
   /* ---------- views ---------- */
   function viewHTML() {
+    if (state.tab === 'join') return joinHTML();
+    if (state.tab === 'submit') return submitHTML();
     if (state.tab === 'admin') return A.isManager() ? adminHTML() : homeHTML();
     if (state.tab === 'home') return homeHTML();
     return sectionHTML(state.tab);
@@ -978,12 +1168,100 @@ select.input{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://ww
       '<h1>' + esc(A.assocName()) + '</h1>' +
       '<p>خدمات الجمعية لأهل الإسماعيلية: العزاء، الأفراح، ودليل الصنايعية.</p>' +
       '</div>' +
+      installHintHTML() +
       notice +
+      submitCardHTML() +
+      joinCardHTML() +
       contactHTML() +
       '<div class="tiles">' + tiles + '</div>' +
       '<div class="sec-head"><h2>آخر الإضافات</h2></div>' +
       recentHTML +
       footerHTML();
+  }
+
+  function installHintHTML() {
+    if (A.installDismissed() || A.isStandalone()) return '';
+    var ua = navigator.userAgent || '';
+    var ios = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    var txt = ios
+      ? 'من سفاري: زرار المشاركة ثم «إضافة إلى الشاشة الرئيسية».'
+      : 'من قائمة المتصفح (⋮) اختار «إضافة إلى الشاشة الرئيسية» أو «تثبيت التطبيق».';
+    return '<div class="install-hint">' + ICON.install +
+      '<span><b>ثبّت التطبيق على تليفونك</b>' + esc(txt) + '</span>' +
+      '<button type="button" class="ih-close" data-act="dismiss-install" aria-label="إغلاق">' + ICON.close + '</button></div>';
+  }
+
+  function submitCardHTML() {
+    return '<button class="join-card" type="button" data-act="nav" data-tab="submit">' +
+      '<span class="join-ico">' + ICON.bell + '</span>' +
+      '<span class="join-body"><b>أضف مناسبة</b><span>عزاء أو فرح — الجمعية بتراجع الطلب الأول</span></span>' +
+      ICON.chevron + '</button>';
+  }
+
+  function submitHTML() {
+    if (state.submitDone) {
+      return '<div class="join-done">' +
+        '<span class="join-done-ico">' + ICON.check + '</span>' +
+        '<h2>تم إرسال الطلب</h2>' +
+        '<p>هيظهر بعد موافقة الجمعية.</p>' +
+        '<button class="btn btn-primary btn-block" type="button" data-act="nav" data-tab="home">رجوع للرئيسية</button>' +
+        '</div>';
+    }
+    return '<button class="link-back" type="button" data-act="nav" data-tab="home">' + ICON.chevron + '<span>رجوع</span></button>' +
+      '<h1 class="page-title">أضف مناسبة</h1>' +
+      '<p class="page-sub">ابعت الطلب، والجمعية بتراجعه قبل ما يظهر للناس.</p>' +
+      '<form class="card join-form" data-form="submit" novalidate>' +
+      '<div class="form-err"></div>' +
+      '<div class="field"><label>النوع</label><div class="seg">' +
+      '<label class="seg-item"><input type="radio" name="kind" value="عزاء" checked><span>عزاء</span></label>' +
+      '<label class="seg-item"><input type="radio" name="kind" value="فرح"><span>فرح</span></label>' +
+      '</div><div class="err"></div></div>' +
+      jf('sf_family', 'العائلة', '<input class="input" id="sf_family" name="family" type="text" placeholder="اسم العائلة">') +
+      jf('sf_text', 'النص', '<input class="input" id="sf_text" name="text" type="text" placeholder="مثال: الحاج محمود الشافعي">', '(اختياري)') +
+      jf('sf_date', 'التاريخ', '<input class="input" id="sf_date" name="date" type="date">') +
+      jf('sf_place', 'المكان', '<input class="input" id="sf_place" name="place" type="text" placeholder="مثال: مسجد الرحمة، شارع الثلاثيني">') +
+      '<button class="btn btn-primary btn-block" type="submit" style="margin-top:18px">ابعت الطلب</button>' +
+      '</form>';
+  }
+
+  function joinCardHTML() {
+    return '<button class="join-card" type="button" data-act="nav" data-tab="join">' +
+      '<span class="join-ico">' + ICON.user + '</span>' +
+      '<span class="join-body"><b>انضم للجمعية</b><span>سجل بياناتك وهنكون على تواصل معاك</span></span>' +
+      ICON.chevron + '</button>';
+  }
+
+  function jf(id, label, input, hint) {
+    return '<div class="field"><label for="' + id + '">' + esc(label) +
+      (hint ? ' <span class="hint">' + esc(hint) + '</span>' : '') + '</label>' + input + '<div class="err"></div></div>';
+  }
+
+  function joinHTML() {
+    if (state.joinDone) {
+      return '<div class="join-done">' +
+        '<span class="join-done-ico">' + ICON.check + '</span>' +
+        '<h2>تم التسجيل، أهلاً بيك</h2>' +
+        '<p>وصلتنا بياناتك وهنكون على تواصل معاك.</p>' +
+        '<button class="btn btn-primary btn-block" type="button" data-act="nav" data-tab="home">رجوع للرئيسية</button>' +
+        '</div>';
+    }
+    return '<button class="link-back" type="button" data-act="nav" data-tab="home">' + ICON.chevron + '<span>رجوع</span></button>' +
+      '<h1 class="page-title">انضم للجمعية</h1>' +
+      '<p class="page-sub">سجل بياناتك وابعتلنا، وهنكون على تواصل معاك.</p>' +
+      '<form class="card join-form" data-form="join" novalidate>' +
+      '<div class="form-err"></div>' +
+      jf('jf_name', 'الاسم', '<input class="input" id="jf_name" name="name" type="text" placeholder="اسمك">') +
+      jf('jf_family', 'العائلة', '<input class="input" id="jf_family" name="family" type="text" placeholder="اسم العائلة">') +
+      jf('jf_phone', 'التليفون', '<input class="input" id="jf_phone" name="phone" type="tel" dir="ltr" inputmode="tel" style="text-align:left" placeholder="01xxxxxxxxx">') +
+      jf('jf_job', 'المهنة', '<input class="input" id="jf_job" name="job" type="text" placeholder="مثال: سباك">', '(اختياري)') +
+      jf('jf_area', 'المنطقة', '<input class="input" id="jf_area" name="area" type="text" placeholder="مثال: حي ثاني">', '(اختياري)') +
+      '<div class="field"><label>هل تحب تظهر في دليل الصنايعية؟</label>' +
+      '<div class="seg">' +
+      '<label class="seg-item"><input type="radio" name="craftsman" value="1"><span>نعم</span></label>' +
+      '<label class="seg-item"><input type="radio" name="craftsman" value="0" checked><span>لا</span></label>' +
+      '</div><div class="err"></div></div>' +
+      '<button class="btn btn-primary btn-block" type="submit" style="margin-top:18px">سجل</button>' +
+      '</form>';
   }
 
   function contactHTML() {
@@ -1132,24 +1410,110 @@ select.input{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://ww
     return d;
   }
 
+  function requestsHTML() {
+    var list = A.requestsOf();
+    var body = list.length
+      ? list.map(function (r) {
+          var d = r.data || {};
+          var bits = [];
+          if (d.date) bits.push(esc(A.fmtDate(d.date)));
+          if (d.place) bits.push(esc(d.place));
+          return '<div class="member-row req">' +
+            '<div class="member-main">' +
+            '<span class="req-kind">' + esc(d.kind || 'مناسبة') + '</span>' +
+            '<b>' + esc(d.family || 'بدون اسم') + '</b>' +
+            (d.text ? '<span class="member-meta">' + esc(d.text) + '</span>' : '') +
+            (bits.length ? '<span class="member-meta">' + bits.join(' · ') + '</span>' : '') +
+            '</div>' +
+            '<div class="req-actions">' +
+            '<button class="btn btn-primary btn-sm" type="button" data-act="approve-event" data-row="' + esc(r.row) + '">' + ICON.check + 'انشر</button>' +
+            '<button class="btn btn-ghost btn-sm" type="button" data-act="reject-event" data-row="' + esc(r.row) + '">الغيه</button>' +
+            '</div></div>';
+        }).join('')
+      : '<p class="key-note">مفيش طلبات مناسبات.</p>';
+    return '<div class="group-label">طلبات المناسبات' + (list.length ? ' · ' + list.length : '') + '</div>' +
+      '<div class="group-card members-card">' + body + '</div>';
+  }
+
+  function membersHTML() {
+    var list = A.membersOf();
+    var pending = list.filter(function (m) { return m.data && m.data.craftsman && !m.data.approved; });
+
+    var requests = pending.length
+      ? pending.map(function (m) {
+          var d = m.data || {};
+          var bits = [];
+          if (d.job) bits.push(esc(d.job));
+          if (d.area) bits.push(esc(d.area));
+          return '<div class="member-row req">' +
+            '<div class="member-main"><b>' + esc(d.name || 'بدون اسم') + '</b>' +
+            (d.family ? ' <span class="member-fam">' + esc(d.family) + '</span>' : '') +
+            '<a class="member-tel" href="' + esc(A.telHref(d.phone)) + '" dir="ltr">' + esc(d.phone) + '</a>' +
+            (bits.length ? '<span class="member-meta">' + bits.join(' · ') + '</span>' : '') +
+            '</div>' +
+            '<div class="req-actions">' +
+            '<button class="btn btn-primary btn-sm" type="button" data-act="approve-member" data-row="' + esc(m.row) + '">' + ICON.check + 'أضف للدليل</button>' +
+            '<button class="btn btn-ghost btn-sm" type="button" data-act="del-member" data-row="' + esc(m.row) + '" data-name="' + esc(d.name || '') + '">امسح</button>' +
+            '</div></div>';
+        }).join('')
+      : '<p class="key-note">مفيش طلبات جديدة.</p>';
+
+    var body = list.length
+      ? list.map(function (m) {
+          var d = m.data || {};
+          var bits = [];
+          if (d.job) bits.push(esc(d.job));
+          if (d.area) bits.push(esc(d.area));
+          return '<div class="member-row">' +
+            '<div class="member-main"><b>' + esc(d.name || 'بدون اسم') + '</b>' +
+            (d.family ? ' <span class="member-fam">' + esc(d.family) + '</span>' : '') +
+            '<a class="member-tel" href="' + esc(A.telHref(d.phone)) + '" dir="ltr">' + esc(d.phone) + '</a>' +
+            (bits.length ? '<span class="member-meta">' + bits.join(' · ') + '</span>' : '') +
+            (d.craftsman && d.approved ? '<span class="chip chip-gold">صنايعي</span>' : '') +
+            '</div>' +
+            '<button class="btn btn-danger btn-sm" type="button" data-act="del-member" data-row="' + esc(m.row) + '" data-name="' + esc(d.name || '') + '">' + ICON.trash + 'حذف</button>' +
+            '</div>';
+        }).join('')
+      : '<p class="key-note">مفيش أعضاء مسجلين لسه.</p>';
+
+    return '<div class="group-label">طلبات دليل الصنايعية' + (pending.length ? ' · ' + pending.length : '') + '</div>' +
+      '<div class="group-card members-card">' + requests + '</div>' +
+      '<div class="group-label">الأعضاء' + (list.length ? ' · ' + list.length : '') + '</div>' +
+      '<div class="group-card members-card">' + body + '</div>';
+  }
+
   function keyCardHTML() {
     var key = A.getWriteKey();
+    var st = state.keyState;
+    var clearBtn = '<button class="btn btn-ghost btn-sm key-clear" type="button" data-act="clear-key">امسح كود التليفون ده</button>';
+
+    if (key && st === 'free') {
+      return '<div class="group-label">كود الحماية على التليفون ده</div>' +
+        '<div class="group-card key-card">' +
+        '<code class="key-val" dir="ltr">' + esc(key) + '</code>' +
+        '<button class="btn btn-soft btn-sm key-copy" type="button" data-act="copy-key">' + ICON.copy + 'انسخ الكود</button>' +
+        '<p class="key-note">الشيت مش متفعّل عليه حماية دلوقتي، بس التليفون ده معاه كود من قبل. فعّله بالكود ده عشان تقدر تضيف وتعدل.</p>' +
+        '<button class="btn btn-primary btn-block key-act" type="button" data-act="claim-stored">' + ICON.lock + 'فعّل الحماية بالكود اللي على التليفون ده</button>' +
+        clearBtn +
+        '</div>';
+    }
     if (key) {
       return '<div class="group-label">كود الحماية على التليفون ده</div>' +
         '<div class="group-card key-card">' +
         '<code class="key-val" dir="ltr">' + esc(key) + '</code>' +
         '<button class="btn btn-soft btn-sm key-copy" type="button" data-act="copy-key">' + ICON.copy + 'انسخ الكود</button>' +
         '<p class="key-note">احتفظ بيه لو حبيت تفتح الإدارة من تليفون تاني. اللي معاه الكود يقدر يضيف ويعدل ويمسح.</p>' +
+        clearBtn +
         '</div>';
     }
-    if (state.keyState === 'free') {
+    if (st === 'free') {
       return '<div class="group-label">الحماية</div>' +
         '<div class="group-card key-card">' +
         '<p class="key-note">لسه مفيش كود حماية على الشيت. لو فعّلته على التليفون ده، إنت اللي هتقدر تضيف وتعدل وتمسح، وأي تليفون تاني هيعرض بس لحد ما تكتب فيه الكود.</p>' +
         '<button class="btn btn-primary btn-block key-act" type="button" data-act="claim">' + ICON.lock + 'فعّل الحماية على التليفون ده</button>' +
         '</div>';
     }
-    if (state.keyState === 'claimed') {
+    if (st === 'claimed') {
       return '<div class="group-label">الحماية</div>' +
         '<div class="group-card key-card">' +
         '<p class="key-note">الحماية اتفعّلت على تليفون تاني. من هنا بيعرض بس، لحد ما تكتب كود الحماية.</p>' +
@@ -1186,6 +1550,8 @@ select.input{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://ww
     return '<div class="admin-head"><span class="lock">' + ICON.lock + '</span>' +
       '<div><h1 class="page-title" style="font-size:20px">وضع المدير</h1>' +
       '<p class="page-sub" style="margin:0">إنت بس اللي بتشوف الصفحة دي</p></div></div>' +
+      (state.pending && state.pending.total > 0
+        ? '<div class="pending-line">' + ICON.bell + '<span>عندك ' + state.pending.total + ' طلب مستني موافقتك</span></div>' : '') +
 
       '<div class="group-label">بيانات الجمعية · اضغط على أي سطر تعدله</div>' +
       '<div class="group-card">' +
@@ -1209,6 +1575,8 @@ select.input{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://ww
       rows('download', 'تحديث البيانات', syncLine(), 'refresh') +
       '</div>' +
 
+      requestsHTML() +
+      membersHTML() +
       keyCardHTML() +
       '<div class="group-label">الأمان</div>' +
       '<div class="group-card">' +
@@ -1398,11 +1766,26 @@ select.input{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://ww
     box.textContent = msg || '';
     if (msg) box.classList.add('show'); else box.classList.remove('show');
   }
+  function refreshPending() {
+    return A.pendingCounts().then(function (c) {
+      state.pending = c;
+      render();
+      return c;
+    }).catch(function () {
+      var ev = A.requestsOf().length;
+      var mem = A.membersOf().filter(function (m) { return m.data && m.data.craftsman && !m.data.approved; }).length;
+      state.pending = { total: ev + mem, events: ev, members: mem };
+      render();
+      return state.pending;
+    });
+  }
+
   function doRefresh() {
     var p = A.refresh();
     render();
     p.then(function () {
       render();
+      refreshPending();
       A.toast('تم التحديث');
     }).catch(function () {
       render();
@@ -1538,6 +1921,39 @@ select.input{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://ww
     }).catch(function () {
       A.toast('مش قادر أفعّل الحماية. اتأكد من النت.');
       refreshKeyState();
+    });
+  }
+
+  function doClaimStored() {
+    var k = A.getWriteKey();
+    if (!k) { A.toast('مفيش كود محفوظ على التليفون ده'); refreshKeyState(); return; }
+    var btn = document.querySelector('[data-act="claim-stored"]');
+    if (btn) { btn.disabled = true; btn.textContent = 'بيفعّل…'; }
+    A.claimKey(k).then(function (j) {
+      if (j && j.ok === true) {
+        A.toast('الحماية اتفعّلت بالكود اللي على التليفون');
+      } else if (j && j.error === 'key already set') {
+        A.toast('الحماية اتفعّلت على تليفون تاني بكود مختلف');
+      } else {
+        A.toast('مش قادر أفعّل الحماية. جرب تاني.');
+      }
+      return refreshKeyState();
+    }).catch(function () {
+      A.toast('مش قادر أفعّل الحماية. اتأكد من النت.');
+      refreshKeyState();
+    });
+  }
+
+  function clearKey() {
+    askConfirm({
+      title: 'تمسح كود التليفون ده؟',
+      body: 'الكود هيتشال من التليفون، والتطبيق هيرجع للعرض بس لحد ما تدخل كود تاني.',
+      okLabel: 'امسح', danger: true,
+      onYes: function () {
+        A.setWriteKey('');
+        state.confirm = null;
+        try { location.reload(); } catch (e) { render(); }
+      }
     });
   }
 
@@ -1709,6 +2125,149 @@ select.input{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://ww
     });
   }
 
+  /* ---------- events requests ---------- */
+  function handleSubmitEvent(form) {
+    var fd = new FormData(form);
+    var data = {
+      kind: String(fd.get('kind') || 'عزاء').trim(),
+      family: String(fd.get('family') || '').trim(),
+      text: String(fd.get('text') || '').trim(),
+      date: String(fd.get('date') || '').trim(),
+      place: String(fd.get('place') || '').trim()
+    };
+    clearErrs(form); formError(form, '');
+    var bad = false;
+    if (!data.family) { setErr(form, 'family', 'اكتب اسم العائلة'); bad = true; }
+    if (!data.date) { setErr(form, 'date', 'اختار التاريخ'); bad = true; }
+    if (!data.place) { setErr(form, 'place', 'اكتب المكان'); bad = true; }
+    if (bad) return;
+
+    busy(form, true, 'بيبعت…');
+    A.submitEvent(data).then(function () {
+      state.submitDone = true;
+      state.tab = 'submit';
+      renderTop();
+      A.toast('تم إرسال الطلب');
+      A.refresh().catch(function () {});
+    }).catch(function () {
+      busy(form, false);
+      formError(form, 'مش قادر أبعت الطلب دلوقتي. اتأكد من النت وجرب تاني.');
+    });
+  }
+
+  function approveEvent(row, btn) {
+    if (!A.isManager()) { A.toast('وضع المدير مقفول'); return; }
+    if (btn) { btn.disabled = true; btn.textContent = 'بينشر…'; }
+    A.approveEvent(row).then(function () {
+      return A.refresh().catch(function () {});
+    }).then(function () {
+      render();
+      A.toast('اتنشر');
+      refreshPending();
+    }).catch(function (err) {
+      render();
+      A.toast(err && err.code === 'unauthorized' ? 'الحماية مش مفتوحة على التليفون ده' : 'مش قادر ينشر. جرب تاني.');
+    });
+  }
+
+  function rejectEvent(row, btn) {
+    if (!A.isManager()) { A.toast('وضع المدير مقفول'); return; }
+    if (btn) { btn.disabled = true; btn.textContent = 'بيلغي…'; }
+    A.rejectEvent(row).then(function () {
+      return A.refresh().catch(function () {});
+    }).then(function () {
+      render();
+      A.toast('اتلغى');
+      refreshPending();
+    }).catch(function (err) {
+      render();
+      A.toast(err && err.code === 'unauthorized' ? 'الحماية مش مفتوحة على التليفون ده' : 'مش قادر يلغي. جرب تاني.');
+    });
+  }
+
+  /* ---------- join / members ---------- */
+  function handleJoin(form) {
+    var fd = new FormData(form);
+    var data = {
+      name: String(fd.get('name') || '').trim(),
+      family: String(fd.get('family') || '').trim(),
+      phone: String(fd.get('phone') || '').trim(),
+      job: String(fd.get('job') || '').trim(),
+      area: String(fd.get('area') || '').trim(),
+      craftsman: String(fd.get('craftsman') || '0') === '1'
+    };
+    clearErrs(form); formError(form, '');
+    var bad = false;
+    if (!data.name) { setErr(form, 'name', 'اكتب اسمك'); bad = true; }
+    if (!data.family) { setErr(form, 'family', 'اكتب اسم العائلة'); bad = true; }
+    var phone = A.normPhone(data.phone);
+    if (!/^01\d{9}$/.test(phone)) { setErr(form, 'phone', 'اكتب رقم موبايل مصري صح (11 رقم يبدأ بـ 01)'); bad = true; }
+    if (bad) return;
+    data.phone = phone;
+
+    busy(form, true, 'بيبعت…');
+    A.addMember(data).then(function () {
+      state.joinDone = true;
+      state.tab = 'join';
+      renderTop();
+      A.toast('تم التسجيل');
+      A.refresh().catch(function () {});
+    }).catch(function (err) {
+      busy(form, false);
+      var msg = String((err && err.code) || '') + ' ' + String((err && err.message) || '');
+      if (/duplicate|already|مكرر|مسجل|موجود/i.test(msg)) {
+        setErr(form, 'phone', 'الرقم ده متسجل قبل كده');
+        formError(form, 'الرقم ده متسجل قبل كده. لو ده رقمك، كلم رئيس الجمعية.');
+        return;
+      }
+      formError(form, 'مش قادر أسجل دلوقتي. اتأكد من النت وجرب تاني.');
+    });
+  }
+
+  function approveMember(row, btn) {
+    if (!A.isManager()) { A.toast('وضع المدير مقفول'); return; }
+    if (btn) { btn.disabled = true; btn.textContent = 'بيضيف…'; }
+    A.approveMember(row).then(function () {
+      return A.refresh().catch(function () {});
+    }).then(function () {
+      render();
+      A.toast('اتضاف لدليل الصنايعية');
+      refreshPending();
+    }).catch(function (err) {
+      render();
+      A.toast(err && err.code === 'unauthorized'
+        ? 'الحماية مش مفتوحة على التليفون ده'
+        : 'مش قادر يضيف. جرب تاني.');
+    });
+  }
+
+  function deleteMember(row, name) {
+    if (!A.isManager()) { A.toast('وضع المدير مقفول'); return; }
+    askConfirm({
+      title: 'تحذف العضو؟',
+      body: 'هيتشال ' + (name ? name + ' ' : '') + 'من قائمة الأعضاء للكل.',
+      okLabel: 'احذف', danger: true,
+      onYes: function () {
+        var btn = document.querySelector('[data-act="confirm-yes"]');
+        if (btn) { btn.disabled = true; btn.textContent = 'بيحذف…'; }
+        A.deleteMember(row).then(function () {
+          return A.refresh().catch(function () {});
+        }).then(function () {
+          state.confirm = null;
+          render();
+          A.toast('اتحذف');
+          refreshPending();
+        }).catch(function (err) {
+          state.confirm = null;
+          render();
+          A.toast(err && err.code === 'unauthorized'
+            ? 'الحماية مش مفتوحة على التليفون ده'
+            : 'مش قادر يحذف. جرب تاني.');
+        });
+      }
+    });
+  }
+
   function doInstall() {
     if (A.deferredPrompt) {
       A.deferredPrompt.prompt();
@@ -1728,6 +2287,11 @@ select.input{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://ww
       state.tab = t.getAttribute('data-tab');
       state.q = '';
       state.sheet = null;
+      if (state.tab !== 'join') state.joinDone = false;
+      if (state.tab !== 'submit') state.submitDone = false;
+      if (state.tab === 'join' || state.tab === 'submit') {
+        try { history.pushState({ page: state.tab }, ''); } catch (e) {}
+      }
       renderTop();
       return;
     }
@@ -1758,7 +2322,14 @@ select.input{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://ww
     if (act === 'pass') { openSheet({ kind: 'pass' }); return; }
     if (act === 'key') { openSheet({ kind: 'key' }); return; }
     if (act === 'claim') { doClaim(); return; }
+    if (act === 'dismiss-install') { A.dismissInstall(); render(); return; }
+    if (act === 'del-member') { deleteMember(t.getAttribute('data-row'), t.getAttribute('data-name')); return; }
+    if (act === 'approve-member') { approveMember(t.getAttribute('data-row'), t); return; }
+    if (act === 'approve-event') { approveEvent(t.getAttribute('data-row'), t); return; }
+    if (act === 'reject-event') { rejectEvent(t.getAttribute('data-row'), t); return; }
     if (act === 'copy-key') { copyKey(); return; }
+    if (act === 'claim-stored') { doClaimStored(); return; }
+    if (act === 'clear-key') { clearKey(); return; }
     if (act === 'confirm-yes') {
       var cb = state.confirm && state.confirm.onYes;
       state.confirm = null;
@@ -1779,6 +2350,8 @@ select.input{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://ww
     else if (kind === 'pass') handlePass(form);
     else if (kind === 'setting') handleSetting(form);
     else if (kind === 'key') handleKey(form);
+    else if (kind === 'join') handleJoin(form);
+    else if (kind === 'submit') handleSubmitEvent(form);
   });
 
   document.addEventListener('input', function (ev) {
@@ -1795,7 +2368,13 @@ select.input{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://ww
   });
 
   window.addEventListener('popstate', function () {
-    if (state.sheet) { state.sheet = null; render(); }
+    if (state.sheet) { state.sheet = null; render(); return; }
+    if (state.tab === 'join' || state.tab === 'submit') {
+      state.tab = 'home';
+      state.joinDone = false;
+      state.submitDone = false;
+      render();
+    }
   });
 
   window.addEventListener('beforeinstallprompt', function (ev) {
@@ -1849,7 +2428,7 @@ select.input{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://ww
     state.tab = 'home';
     var p = A.refresh();
     renderTop();
-    p.then(function () { render(); }).catch(function () { render(); });
+    p.then(function () { render(); refreshPending(); }).catch(function () { render(); refreshPending(); });
     if (A.isManager()) runKeyCheck();
     ensureManifest();
     registerSW();
