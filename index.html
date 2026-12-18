@@ -492,7 +492,7 @@ select.input{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://ww
   var manager = false;
   var storageOK = true;
   var state = { tab: 'home', q: '', sheet: null, confirm: null, keyState: 'unknown', joinDone: false,
-    submitDone: false, pending: { total: 0, events: 0, members: 0 } };
+    submitDone: false, craftDone: false, pending: { total: 0, events: 0, members: 0 } };
   var deferredPrompt = null;
 
   var SECTIONS = {
@@ -725,7 +725,7 @@ select.input{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://ww
     news: { title: 'العنوان', text: 'نص', date: 'التاريخ', place: 'المكان', maps: 'لينك الخريطة' }
   };
 
-  var remote = { entries: { aza: [], afrah: [], sanaia: [], news: [] }, members: [], requests: [], settings: {}, fetchedAt: 0 };
+  var remote = { entries: { aza: [], afrah: [], sanaia: [], news: [] }, members: [], requests: [], craftsmen: [], settings: {}, fetchedAt: 0 };
   var syncState = 'idle';   /* idle | syncing | ok | stale | offline */
 
   function mapRow(type, row) {
@@ -786,8 +786,29 @@ select.input{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://ww
       },
       members: (d.members || []).map(mapMember),
       requests: (d.requests || []).map(mapRequest),
+      craftsmen: (d.craftsmen || []).map(mapCraftReq),
       settings: d.settings || {},
       fetchedAt: d.fetchedAt || 0
+    };
+  }
+
+  function mapCraftReq(row) {
+    var g = function () {
+      for (var i = 0; i < arguments.length; i++) {
+        var v = row[arguments[i]];
+        if (v != null && String(v).trim() !== '') return String(v).trim();
+      }
+      return '';
+    };
+    return {
+      id: 'craft:' + row._row,
+      row: row._row,
+      data: {
+        name: g('الاسم', 'name'),
+        job: g('المهنة', 'job'),
+        area: g('المنطقة', 'area'),
+        phone: g('التليفون', 'phone')
+      }
     };
   }
 
@@ -851,6 +872,7 @@ select.input{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://ww
         out.settings = d[TAB.settings] || {};
         out.members = d['الأعضاء'] || [];
         out.requests = d['طلبات المناسبات'] || d['طلبات'] || d['الطلبات'] || [];
+        out.craftsmen = d['طلبات الصنايعية'] || d['طلبات دليل الصنايعية'] || [];
         return out;
       });
   }
@@ -952,6 +974,7 @@ select.input{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://ww
   }
   function membersOf() { return remote.members || []; }
   function requestsOf() { return remote.requests || []; }
+  function craftRequestsOf() { return remote.craftsmen || []; }
   function submitEvent(data) {
     return post({
       action: 'submitEvent',
@@ -978,6 +1001,18 @@ select.input{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://ww
       return { total: ev + mem, events: ev, members: mem };
     });
   }
+
+  function submitCraftsman(data) {
+    return post({
+      action: 'submitCraftsman',
+      name: String(data.name || '').trim(),
+      job: String(data.job || '').trim(),
+      area: String(data.area || '').trim(),
+      phone: String(data.phone || '').trim()
+    });
+  }
+  function approveCraftsman(row) { return post({ action: 'approveCraftsman', row: Number(row) }); }
+  function rejectCraftsman(row) { return post({ action: 'rejectCraftsman', row: Number(row) }); }
 
   function approveEvent(row) { return post({ action: 'approveEvent', row: Number(row) }); }
   function rejectEvent(row) { return post({ action: 'rejectEvent', row: Number(row) }); }
@@ -1038,6 +1073,8 @@ select.input{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://ww
     entriesOf: entriesOf, allEntries: allEntries, countOf: countOf, findEntry: findEntry,
     membersOf: membersOf, memberCount: memberCount, addMember: addMember,
     requestsOf: requestsOf, submitEvent: submitEvent, approveEvent: approveEvent, rejectEvent: rejectEvent,
+    craftRequestsOf: craftRequestsOf, submitCraftsman: submitCraftsman,
+    approveCraftsman: approveCraftsman, rejectCraftsman: rejectCraftsman,
     pendingCounts: pendingCounts,
     isStandalone: isStandalone, installDismissed: installDismissed, dismissInstall: dismissInstall,
     approveMember: approveMember, deleteMember: deleteMember,
@@ -1074,6 +1111,7 @@ select.input{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://ww
     if (state.tab === 'admin') return 'الإدارة';
     if (state.tab === 'join') return 'انضم للجمعية';
     if (state.tab === 'submit') return 'أضف مناسبة';
+    if (state.tab === 'craftsman') return 'أضف صنايعي';
     return SECTIONS[state.tab] ? SECTIONS[state.tab].label : '';
   }
   function contactWa() { return A.waHref(A.contactNumber()); }
@@ -1131,6 +1169,7 @@ select.input{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://ww
   function viewHTML() {
     if (state.tab === 'join') return joinHTML();
     if (state.tab === 'submit') return submitHTML();
+    if (state.tab === 'craftsman') return craftHTML();
     if (state.tab === 'admin') return A.isManager() ? adminHTML() : homeHTML();
     if (state.tab === 'home') return homeHTML();
     return sectionHTML(state.tab);
@@ -1171,6 +1210,7 @@ select.input{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://ww
       installHintHTML() +
       notice +
       submitCardHTML() +
+      craftCardHTML() +
       joinCardHTML() +
       contactHTML() +
       '<div class="tiles">' + tiles + '</div>' +
@@ -1189,6 +1229,35 @@ select.input{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://ww
     return '<div class="install-hint">' + ICON.install +
       '<span><b>ثبّت التطبيق على تليفونك</b>' + esc(txt) + '</span>' +
       '<button type="button" class="ih-close" data-act="dismiss-install" aria-label="إغلاق">' + ICON.close + '</button></div>';
+  }
+
+  function craftCardHTML() {
+    return '<button class="join-card" type="button" data-act="nav" data-tab="craftsman">' +
+      '<span class="join-ico">' + ICON.tool + '</span>' +
+      '<span class="join-body"><b>أضف صنايعي</b><span>لو إنت صنايعي وعايز تبقى في الدليل</span></span>' +
+      ICON.chevron + '</button>';
+  }
+
+  function craftHTML() {
+    if (state.craftDone) {
+      return '<div class="join-done">' +
+        '<span class="join-done-ico">' + ICON.check + '</span>' +
+        '<h2>تم إرسال الطلب</h2>' +
+        '<p>هيظهر بعد موافقة الجمعية.</p>' +
+        '<button class="btn btn-primary btn-block" type="button" data-act="nav" data-tab="home">رجوع للرئيسية</button>' +
+        '</div>';
+    }
+    return '<button class="link-back" type="button" data-act="nav" data-tab="home">' + ICON.chevron + '<span>رجوع</span></button>' +
+      '<h1 class="page-title">أضف صنايعي</h1>' +
+      '<p class="page-sub">ابعت بياناتك، والجمعية بتراجعها قبل ما تظهر في الدليل.</p>' +
+      '<form class="card join-form" data-form="craft" novalidate>' +
+      '<div class="form-err"></div>' +
+      jf('cf_name', 'الاسم', '<input class="input" id="cf_name" name="name" type="text" placeholder="اسمك">') +
+      jf('cf_job', 'المهنة', '<input class="input" id="cf_job" name="job" type="text" placeholder="مثال: سباك">') +
+      jf('cf_area', 'المنطقة', '<input class="input" id="cf_area" name="area" type="text" placeholder="مثال: حي ثاني">', '(اختياري)') +
+      jf('cf_phone', 'التليفون', '<input class="input" id="cf_phone" name="phone" type="tel" dir="ltr" inputmode="tel" style="text-align:left" placeholder="01xxxxxxxxx">') +
+      '<button class="btn btn-primary btn-block" type="submit" style="margin-top:18px">ابعت الطلب</button>' +
+      '</form>';
   }
 
   function submitCardHTML() {
@@ -1437,26 +1506,46 @@ select.input{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://ww
 
   function membersHTML() {
     var list = A.membersOf();
-    var pending = list.filter(function (m) { return m.data && m.data.craftsman && !m.data.approved; });
+    var crafts = A.craftRequestsOf();
 
-    var requests = pending.length
-      ? pending.map(function (m) {
-          var d = m.data || {};
-          var bits = [];
-          if (d.job) bits.push(esc(d.job));
-          if (d.area) bits.push(esc(d.area));
-          return '<div class="member-row req">' +
-            '<div class="member-main"><b>' + esc(d.name || 'بدون اسم') + '</b>' +
-            (d.family ? ' <span class="member-fam">' + esc(d.family) + '</span>' : '') +
-            '<a class="member-tel" href="' + esc(A.telHref(d.phone)) + '" dir="ltr">' + esc(d.phone) + '</a>' +
-            (bits.length ? '<span class="member-meta">' + bits.join(' · ') + '</span>' : '') +
-            '</div>' +
-            '<div class="req-actions">' +
-            '<button class="btn btn-primary btn-sm" type="button" data-act="approve-member" data-row="' + esc(m.row) + '">' + ICON.check + 'أضف للدليل</button>' +
-            '<button class="btn btn-ghost btn-sm" type="button" data-act="del-member" data-row="' + esc(m.row) + '" data-name="' + esc(d.name || '') + '">امسح</button>' +
-            '</div></div>';
-        }).join('')
-      : '<p class="key-note">مفيش طلبات جديدة.</p>';
+    var memberReqs = list.filter(function (m) { return m.data && m.data.craftsman && !m.data.approved; })
+      .map(function (m) {
+        var d = m.data || {};
+        var bits = [];
+        if (d.job) bits.push(esc(d.job));
+        if (d.area) bits.push(esc(d.area));
+        return '<div class="member-row req">' +
+          '<div class="member-main"><span class="req-kind">عضو</span>' +
+          '<b>' + esc(d.name || 'بدون اسم') + '</b>' +
+          (d.family ? ' <span class="member-fam">' + esc(d.family) + '</span>' : '') +
+          '<a class="member-tel" href="' + esc(A.telHref(d.phone)) + '" dir="ltr">' + esc(d.phone) + '</a>' +
+          (bits.length ? '<span class="member-meta">' + bits.join(' · ') + '</span>' : '') +
+          '</div>' +
+          '<div class="req-actions">' +
+          '<button class="btn btn-primary btn-sm" type="button" data-act="approve-member" data-row="' + esc(m.row) + '">' + ICON.check + 'أضف للدليل</button>' +
+          '<button class="btn btn-ghost btn-sm" type="button" data-act="del-member" data-row="' + esc(m.row) + '" data-name="' + esc(d.name || '') + '">امسح</button>' +
+          '</div></div>';
+      });
+
+    var craftReqs = crafts.map(function (c) {
+      var d = c.data || {};
+      var bits = [];
+      if (d.job) bits.push(esc(d.job));
+      if (d.area) bits.push(esc(d.area));
+      return '<div class="member-row req">' +
+        '<div class="member-main"><span class="req-kind">صنايعي</span>' +
+        '<b>' + esc(d.name || 'بدون اسم') + '</b>' +
+        '<a class="member-tel" href="' + esc(A.telHref(d.phone)) + '" dir="ltr">' + esc(d.phone) + '</a>' +
+        (bits.length ? '<span class="member-meta">' + bits.join(' · ') + '</span>' : '') +
+        '</div>' +
+        '<div class="req-actions">' +
+        '<button class="btn btn-primary btn-sm" type="button" data-act="approve-craft" data-row="' + esc(c.row) + '">' + ICON.check + 'أضف للدليل</button>' +
+        '<button class="btn btn-ghost btn-sm" type="button" data-act="reject-craft" data-row="' + esc(c.row) + '">الغيه</button>' +
+        '</div></div>';
+    });
+
+    var requests = memberReqs.concat(craftReqs);
+    var reqBody = requests.length ? requests.join('') : '<p class="key-note">مفيش طلبات جديدة.</p>';
 
     var body = list.length
       ? list.map(function (m) {
@@ -1476,8 +1565,8 @@ select.input{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://ww
         }).join('')
       : '<p class="key-note">مفيش أعضاء مسجلين لسه.</p>';
 
-    return '<div class="group-label">طلبات دليل الصنايعية' + (pending.length ? ' · ' + pending.length : '') + '</div>' +
-      '<div class="group-card members-card">' + requests + '</div>' +
+    return '<div class="group-label">طلبات دليل الصنايعية' + (requests.length ? ' · ' + requests.length : '') + '</div>' +
+      '<div class="group-card members-card">' + reqBody + '</div>' +
       '<div class="group-label">الأعضاء' + (list.length ? ' · ' + list.length : '') + '</div>' +
       '<div class="group-card members-card">' + body + '</div>';
   }
@@ -2185,6 +2274,65 @@ select.input{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://ww
     });
   }
 
+  /* ---------- public craftsman request ---------- */
+  function handleCraft(form) {
+    var fd = new FormData(form);
+    var data = {
+      name: String(fd.get('name') || '').trim(),
+      job: String(fd.get('job') || '').trim(),
+      area: String(fd.get('area') || '').trim(),
+      phone: String(fd.get('phone') || '').trim()
+    };
+    clearErrs(form); formError(form, '');
+    var bad = false;
+    if (!data.name) { setErr(form, 'name', 'اكتب اسمك'); bad = true; }
+    if (!data.job) { setErr(form, 'job', 'اكتب مهنتك'); bad = true; }
+    var phone = A.normPhone(data.phone);
+    if (!/^01\d{9}$/.test(phone)) { setErr(form, 'phone', 'اكتب رقم موبايل مصري صح (11 رقم يبدأ بـ 01)'); bad = true; }
+    if (bad) return;
+    data.phone = phone;
+
+    busy(form, true, 'بيبعت…');
+    A.submitCraftsman(data).then(function () {
+      state.craftDone = true;
+      state.tab = 'craftsman';
+      renderTop();
+      A.toast('تم إرسال الطلب');
+      A.refresh().catch(function () {});
+    }).catch(function (err) {
+      busy(form, false);
+      var msg = String((err && err.code) || '');
+      if (/duplicate/i.test(msg)) {
+        setErr(form, 'phone', 'الرقم ده متسجل قبل كده');
+        formError(form, 'الرقم ده متسجل قبل كده.');
+        return;
+      }
+      formError(form, 'مش قادر أبعت الطلب دلوقتي. اتأكد من النت وجرب تاني.');
+    });
+  }
+
+  function approveCraft(row, btn) {
+    if (!A.isManager()) { A.toast('وضع المدير مقفول'); return; }
+    if (btn) { btn.disabled = true; btn.textContent = 'بيضيف…'; }
+    A.approveCraftsman(row).then(function () { return A.refresh().catch(function () {}); })
+      .then(function () { render(); A.toast('اتضاف لدليل الصنايعية'); refreshPending(); })
+      .catch(function (err) {
+        render();
+        A.toast(err && err.code === 'unauthorized' ? 'الحماية مش مفتوحة على التليفون ده' : 'مش قادر يضيف. جرب تاني.');
+      });
+  }
+
+  function rejectCraft(row, btn) {
+    if (!A.isManager()) { A.toast('وضع المدير مقفول'); return; }
+    if (btn) { btn.disabled = true; btn.textContent = 'بيلغي…'; }
+    A.rejectCraftsman(row).then(function () { return A.refresh().catch(function () {}); })
+      .then(function () { render(); A.toast('اتلغى'); refreshPending(); })
+      .catch(function (err) {
+        render();
+        A.toast(err && err.code === 'unauthorized' ? 'الحماية مش مفتوحة على التليفون ده' : 'مش قادر يلغي. جرب تاني.');
+      });
+  }
+
   /* ---------- join / members ---------- */
   function handleJoin(form) {
     var fd = new FormData(form);
@@ -2215,7 +2363,7 @@ select.input{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://ww
     }).catch(function (err) {
       busy(form, false);
       var msg = String((err && err.code) || '') + ' ' + String((err && err.message) || '');
-      if (/duplicate|already|مكرر|مسجل|موجود/i.test(msg)) {
+      if (/duplicate/i.test(msg)) {
         setErr(form, 'phone', 'الرقم ده متسجل قبل كده');
         formError(form, 'الرقم ده متسجل قبل كده. لو ده رقمك، كلم رئيس الجمعية.');
         return;
@@ -2289,7 +2437,8 @@ select.input{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://ww
       state.sheet = null;
       if (state.tab !== 'join') state.joinDone = false;
       if (state.tab !== 'submit') state.submitDone = false;
-      if (state.tab === 'join' || state.tab === 'submit') {
+      if (state.tab !== 'craftsman') state.craftDone = false;
+      if (state.tab === 'join' || state.tab === 'submit' || state.tab === 'craftsman') {
         try { history.pushState({ page: state.tab }, ''); } catch (e) {}
       }
       renderTop();
@@ -2327,6 +2476,8 @@ select.input{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://ww
     if (act === 'approve-member') { approveMember(t.getAttribute('data-row'), t); return; }
     if (act === 'approve-event') { approveEvent(t.getAttribute('data-row'), t); return; }
     if (act === 'reject-event') { rejectEvent(t.getAttribute('data-row'), t); return; }
+    if (act === 'approve-craft') { approveCraft(t.getAttribute('data-row'), t); return; }
+    if (act === 'reject-craft') { rejectCraft(t.getAttribute('data-row'), t); return; }
     if (act === 'copy-key') { copyKey(); return; }
     if (act === 'claim-stored') { doClaimStored(); return; }
     if (act === 'clear-key') { clearKey(); return; }
@@ -2352,6 +2503,7 @@ select.input{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://ww
     else if (kind === 'key') handleKey(form);
     else if (kind === 'join') handleJoin(form);
     else if (kind === 'submit') handleSubmitEvent(form);
+    else if (kind === 'craft') handleCraft(form);
   });
 
   document.addEventListener('input', function (ev) {
@@ -2369,10 +2521,11 @@ select.input{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://ww
 
   window.addEventListener('popstate', function () {
     if (state.sheet) { state.sheet = null; render(); return; }
-    if (state.tab === 'join' || state.tab === 'submit') {
+    if (state.tab === 'join' || state.tab === 'submit' || state.tab === 'craftsman') {
       state.tab = 'home';
       state.joinDone = false;
       state.submitDone = false;
+      state.craftDone = false;
       render();
     }
   });
