@@ -362,6 +362,15 @@ select.input{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://ww
 .set-line-btn .v{flex:1; font-size:14.5px; font-weight:600; line-height:1.5; word-break:break-word}
 .set-line-btn svg{width:18px; height:18px; flex:0 0 auto; color:#A9B5B0}
 
+/* write key card */
+.key-card{padding:14px 16px 16px}
+.key-val{display:block; font-family:ui-monospace,Menlo,Consolas,monospace; font-size:13px; line-height:1.7;
+  direction:ltr; text-align:left; color:var(--ink); background:#F3F6F4; border:1px solid var(--line);
+  border-radius:10px; padding:10px 12px; word-break:break-all; -webkit-user-select:all; user-select:all}
+.key-copy{margin-top:10px; width:100%}
+.key-note{font-size:12.5px; line-height:1.6; color:var(--ink-3); margin-top:10px}
+.key-act{margin-top:12px; width:100%}
+
 </style>
 </head>
 <body>
@@ -401,6 +410,7 @@ select.input{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://ww
     pencil: S('<path d="M4.4 19.6h3.4L19 8.4a2.2 2.2 0 0 0-3.1-3.1L4.7 16.5z"/><path d="M14.6 6.6 17.7 9.7"/>'),
     trash: S('<path d="M4.6 6.6h14.8M9.4 6.6V4.4h5.2v2.2M6.6 6.6l.9 12.2a1.8 1.8 0 0 0 1.8 1.6h5.4a1.8 1.8 0 0 0 1.8-1.6l.9-12.2"/>'),
     close: S('<path d="M6 6l12 12M18 6 6 18"/>'),
+    copy: S('<rect x="9" y="9" width="10.4" height="10.4" rx="2.2"/><path d="M15 6.6V5.4a1.8 1.8 0 0 0-1.8-1.8H5.4a1.8 1.8 0 0 0-1.8 1.8v7.8a1.8 1.8 0 0 0 1.8 1.8h1.2"/>'),
     chevron: S('<path d="M14.5 6 8.5 12l6 6"/>'),
     info: S('<circle cx="12" cy="12" r="8.6"/><path d="M12 11v5.4M12 7.8v.2"/>'),
     download: S('<path d="M12 4.4v10.2M8 11l4 3.6 4-3.6"/><path d="M4.6 18.6h14.8"/>'),
@@ -420,7 +430,7 @@ select.input{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://ww
   var db = null;
   var manager = false;
   var storageOK = true;
-  var state = { tab: 'home', q: '', sheet: null, confirm: null };
+  var state = { tab: 'home', q: '', sheet: null, confirm: null, keyState: 'unknown' };
   var deferredPrompt = null;
 
   var SECTIONS = {
@@ -1122,6 +1132,33 @@ select.input{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://ww
     return d;
   }
 
+  function keyCardHTML() {
+    var key = A.getWriteKey();
+    if (key) {
+      return '<div class="group-label">كود الحماية على التليفون ده</div>' +
+        '<div class="group-card key-card">' +
+        '<code class="key-val" dir="ltr">' + esc(key) + '</code>' +
+        '<button class="btn btn-soft btn-sm key-copy" type="button" data-act="copy-key">' + ICON.copy + 'انسخ الكود</button>' +
+        '<p class="key-note">احتفظ بيه لو حبيت تفتح الإدارة من تليفون تاني. اللي معاه الكود يقدر يضيف ويعدل ويمسح.</p>' +
+        '</div>';
+    }
+    if (state.keyState === 'free') {
+      return '<div class="group-label">الحماية</div>' +
+        '<div class="group-card key-card">' +
+        '<p class="key-note">لسه مفيش كود حماية على الشيت. لو فعّلته على التليفون ده، إنت اللي هتقدر تضيف وتعدل وتمسح، وأي تليفون تاني هيعرض بس لحد ما تكتب فيه الكود.</p>' +
+        '<button class="btn btn-primary btn-block key-act" type="button" data-act="claim">' + ICON.lock + 'فعّل الحماية على التليفون ده</button>' +
+        '</div>';
+    }
+    if (state.keyState === 'claimed') {
+      return '<div class="group-label">الحماية</div>' +
+        '<div class="group-card key-card">' +
+        '<p class="key-note">الحماية اتفعّلت على تليفون تاني. من هنا بيعرض بس، لحد ما تكتب كود الحماية.</p>' +
+        '<button class="btn btn-ghost btn-block key-act" type="button" data-act="key">' + ICON.lock + 'اكتب كود الحماية</button>' +
+        '</div>';
+    }
+    return '';
+  }
+
   function adminHTML() {
     var rows = function (icon, title, sub, act) {
       return '<button class="acct-item" type="button" data-act="' + act + '">' + ICON[icon] +
@@ -1172,9 +1209,9 @@ select.input{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://ww
       rows('download', 'تحديث البيانات', syncLine(), 'refresh') +
       '</div>' +
 
+      keyCardHTML() +
       '<div class="group-label">الأمان</div>' +
       '<div class="group-card">' +
-      rows('lock', 'كود الحماية', A.getWriteKey() ? 'متسجل على التليفون ده' : 'لسه مش متسجل على التليفون ده', 'key') +
       rows('lock', 'تغيير كلمة سر المدير', 'الكلمة محفوظة على الجهاز ده', 'pass') +
       rows('logout', 'خروج من وضع المدير', 'التطبيق يرجع للعرض بس', 'lock') +
       '</div>' +
@@ -1466,27 +1503,62 @@ select.input{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://ww
     });
   }
 
-  function ensureKey() {
+  function refreshKeyState() {
     return A.keyStatus().then(function (isSet) {
-      if (!isSet) {
-        var k = A.genKey();
-        return A.claimKey(k).then(function (j) {
-          if (j && j.ok === true) { A.setWriteKey(k); return 'claimed'; }
-          if (j && j.error === 'key already set') return 'need-key';
-          return 'unknown';
-        });
-      }
-      if (!A.getWriteKey()) return 'need-key';
-      return 'ok';
-    }).catch(function () { return 'unknown'; });
+      state.keyState = isSet ? 'claimed' : 'free';
+      render();
+      return state.keyState;
+    }).catch(function () {
+      state.keyState = 'unknown';
+      render();
+      return 'unknown';
+    });
   }
 
   function runKeyCheck() {
-    ensureKey().then(function (r) {
-      if (r === 'claimed') A.toast('الحماية اتفعّلت على التليفون ده');
-      else if (r === 'need-key') openSheet({ kind: 'key' });
-      else if (r === 'unknown') A.toast('مش قادر أتأكد من الحماية دلوقتي');
+    refreshKeyState().then(function (st) {
+      if (st === 'claimed' && !A.getWriteKey()) openSheet({ kind: 'key' });
     });
+  }
+
+  function doClaim() {
+    var btn = document.querySelector('[data-act="claim"]');
+    if (btn) { btn.disabled = true; btn.textContent = 'بيفعّل…'; }
+    var k = A.genKey();
+    A.claimKey(k).then(function (j) {
+      if (j && j.ok === true) {
+        A.setWriteKey(k);
+        A.toast('الحماية اتفعّلت على التليفون ده');
+      } else if (j && j.error === 'key already set') {
+        A.toast('الحماية اتفعّلت على تليفون تاني');
+      } else {
+        A.toast('مش قادر أفعّل الحماية. جرب تاني.');
+      }
+      return refreshKeyState();
+    }).catch(function () {
+      A.toast('مش قادر أفعّل الحماية. اتأكد من النت.');
+      refreshKeyState();
+    });
+  }
+
+  function copyKey() {
+    var k = A.getWriteKey();
+    if (!k) return;
+    var done = function () { A.toast('اتنسخ الكود'); };
+    var sel = function () {
+      var el = document.querySelector('.key-val');
+      if (el && window.getSelection) {
+        var r = document.createRange();
+        r.selectNodeContents(el);
+        var sel2 = window.getSelection();
+        sel2.removeAllRanges();
+        sel2.addRange(r);
+      }
+      A.toast('الكود متحدد — انسخه');
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(k).then(done).catch(sel);
+    } else { sel(); }
   }
 
   function writeError(err) {
@@ -1685,6 +1757,8 @@ select.input{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://ww
     }
     if (act === 'pass') { openSheet({ kind: 'pass' }); return; }
     if (act === 'key') { openSheet({ kind: 'key' }); return; }
+    if (act === 'claim') { doClaim(); return; }
+    if (act === 'copy-key') { copyKey(); return; }
     if (act === 'confirm-yes') {
       var cb = state.confirm && state.confirm.onYes;
       state.confirm = null;
